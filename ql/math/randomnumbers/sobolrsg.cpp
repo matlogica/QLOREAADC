@@ -78793,21 +78793,21 @@ namespace QuantLib {
                 }
             }
         } else {
-            for (Size k = 0; k < dimensionality_; k++) {
-                integerSequence_[k] = 0;
-                std::uint_least32_t mask = 1;
-                for (Size index = 0; index < dimensionality_; index++) {
-                    if ((N & mask) != 0U)
+            std::fill(integerSequence_.begin(), integerSequence_.end(), 0.0);
+            std::uint_least32_t mask = 1;
+            for (Size index = 0; index < dimensionality_; index++) {
+                if ((N & mask) != 0U) {
+                    for (Size k = 0; k < dimensionality_; k++) {
                         integerSequence_[k] ^= directionIntegers_[k][index];
-                    mask = mask << 1;
+                    }
                 }
+                mask = mask << 1;
             }
         }
 
         sequenceCounter_ = skip;
         return integerSequence_;
     }
-
 
     const std::vector<std::uint_least32_t>& SobolRsg::nextInt32Sequence() const
     {
