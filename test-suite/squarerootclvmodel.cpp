@@ -71,7 +71,7 @@ class CLVModelPayoff : public PlainVanillaPayoff {
     const std::function<Real(Real)> g_;
 };
 
-typedef boost::math::non_central_chi_squared_distribution<Real> chi_squared_type;
+typedef aadcboost::math::non_central_chi_squared_distribution<Real> chi_squared_type;
 
 
 BOOST_AUTO_TEST_CASE(testSquareRootCLVVanillaPricing) {
@@ -137,7 +137,7 @@ BOOST_AUTO_TEST_CASE(testSquareRootCLVVanillaPricing) {
         const CLVModelPayoff clvModelPayoff(optionType, strike, g);
 
         const std::function<Real(Real)> f = [&](Real xi) -> Real {
-            return clvModelPayoff(xi) * boost::math::pdf(dist, xi);
+            return clvModelPayoff(xi) * aadcboost::math::pdf(dist, xi);
         };
 
         const Real calculated = GaussLobattoIntegral(1000, 1e-6)(
@@ -231,7 +231,7 @@ BOOST_AUTO_TEST_CASE(testSquareRootCLVMappingFunction) {
             const CLVModelPayoff clvModelPayoff(optionType, strike, [&](Real x) { return g(t, x); });
 
             const std::function<Real(Real)> f = [&](Real xi) -> Real {
-                return clvModelPayoff(xi) * boost::math::pdf(dist, xi);
+                return clvModelPayoff(xi) * aadcboost::math::pdf(dist, xi);
             };
 
             const Array x = model.collocationPointsX(m);
@@ -321,7 +321,7 @@ class SquareRootCLVCalibrationFunction : public CostFunction {
             const Real ncp = 4*kappa*std::exp(-kappa*t0)
                 / (sigma*sigma*(1-std::exp(-kappa*t0)))*x0;
 
-            typedef boost::math::non_central_chi_squared_distribution<Real> chi_squared_type;
+            typedef aadcboost::math::non_central_chi_squared_distribution<Real> chi_squared_type;
 
             const chi_squared_type dist(df, ncp);
 
@@ -335,11 +335,11 @@ class SquareRootCLVCalibrationFunction : public CostFunction {
             for (Size j=0; j < nScenarios_; ++j) {
                 const std::vector<Real>& path = ursg.nextSequence().value;
 
-                const Real x1 = boost::math::quantile(dist, path[0]);
+                const Real x1 = aadcboost::math::quantile(dist, path[0]);
                 const Real u1 =
                     sigma*sigma*(1-std::exp(-kappa*t0))/(4*kappa)*x1;
 
-                const Real x2 = boost::math::quantile(
+                const Real x2 = aadcboost::math::quantile(
                                                       chi_squared_type(df, ncp1*u1), path[1]);
                 const Real u2 =
                     sigma*sigma*(1-std::exp(-kappa*(t1-t0)))/(4*kappa)*x2;

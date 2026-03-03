@@ -126,7 +126,7 @@ namespace QuantLib {
                 if (expiry1Time != Null<Real>()) {
                     Array yg = model_->yGrid(stddevs_, integrationPoints_,
                                              expiry1Time, expiry0Time,
-                                             expiry0 > settlement ? z[k] : 0.0);
+                                             expiry0 > settlement ? z[k] : Real(0.0) );
                     CubicInterpolation payoff0(
                         z.begin(), z.end(), npv1.begin(),
                         CubicInterpolation::Spline, true,
@@ -184,7 +184,7 @@ namespace QuantLib {
                         if (expiry1Time != Null<Real>()) {
                             Array yg = model_->yGrid(
                                 stddevs_, integrationPoints_, expiry1Time,
-                                expiry0Time, expiry0 > settlement ? z[k] : 0.0);
+                                expiry0Time, expiry0 > settlement ? z[k] : Real(0.0) );
                             CubicInterpolation payoff0(
                                 z.begin(), z.end(), npvp1[m].begin(),
                                 CubicInterpolation::Spline, true,
@@ -336,7 +336,7 @@ namespace QuantLib {
             for (Size i = 0; i < npvp0.size(); i++) {
                 prob[i] = npvp1[i][0] *
                           (probabilities_ == Naive
-                               ? 1.0
+                               ? Real(1.0)
                                : model_->numeraire(0.0, 0.0, discountCurve_));
             }
             results_.additionalResults["probabilities"] = prob;

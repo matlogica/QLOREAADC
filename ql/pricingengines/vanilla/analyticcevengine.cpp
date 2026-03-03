@@ -42,39 +42,39 @@ namespace QuantLib {
     Real CEVCalculator::value(
         Option::Type optionType, Real strike, Time t) const {
 
-        typedef boost::math::non_central_chi_squared_distribution<Real>
+        typedef aadcboost::math::non_central_chi_squared_distribution<Real>
             nc_chi2;
 
         const Real kTilde = X(strike);
 
         if (optionType == Option::Call) {
             if (delta_ < 2.0) {
-                return f0_ * (1.0 - boost::math::cdf(
+                return f0_ * (1.0 - aadcboost::math::cdf(
                          nc_chi2(4.0-delta_, x0_/t), kTilde/t))
-                     - strike * boost::math::cdf(
+                     - strike * aadcboost::math::cdf(
                          nc_chi2(2.0-delta_, kTilde/t), x0_/t);
             }
             else {
                 const Real g =
-                    boost::math::gamma_p(0.5*delta_-1.0,x0_/(2.0*t));
+                    aadcboost::math::gamma_p(0.5*delta_-1.0,x0_/(2.0*t));
 
-                return f0_ * (g - boost::math::cdf(
+                return f0_ * (g - aadcboost::math::cdf(
                          nc_chi2(delta_-2.0, kTilde/t), x0_/t))
-                     - strike * boost::math::cdf(
+                     - strike * aadcboost::math::cdf(
                          nc_chi2(delta_, x0_/t), kTilde/t);
             }
         }
         else if (optionType == Option::Put) {
             if (delta_ < 2.0) {
-                return - f0_ * boost::math::cdf(
+                return - f0_ * aadcboost::math::cdf(
                            nc_chi2(4.0-delta_, x0_/t), kTilde/t)
-                       + strike * (1.0 - boost::math::cdf(
+                       + strike * (1.0 - aadcboost::math::cdf(
                            nc_chi2(2.0-delta_, kTilde/t), x0_/t));
             }
             else {
-                return - f0_ * boost::math::cdf(
+                return - f0_ * aadcboost::math::cdf(
                            nc_chi2(delta_-2.0, kTilde/t), x0_/t)
-                       + strike * (1.0 - boost::math::cdf(
+                       + strike * (1.0 - aadcboost::math::cdf(
                            nc_chi2(delta_, x0_/t), kTilde/t));
             }
         }

@@ -39,7 +39,6 @@
 #include <ql/pricingengines/vanilla/analytichestonengine.hpp>
 
 #include <boost/math/tools/minima.hpp>
-#include <boost/math/special_functions/sign.hpp>
 
 #include <cmath>
 #include <limits>
@@ -497,7 +496,7 @@ namespace QuantLib {
             {
               const Real r = rho - sigma*freq_ / (v0 + kappa*theta*term);
               tanPhi_ = std::tan(
-                     (r*freq_ < 0.0)? M_PI/12*boost::math::sign(freq_) : 0.0
+                     (r*freq_ < 0.0)? Real(M_PI/12*aadc::sign(freq_)) : Real(0.0)
                 );
             }
             break;
@@ -513,7 +512,7 @@ namespace QuantLib {
                         == std::complex<Real>(0.0),
                    "only Heston model is supported");
 
-        constexpr std::complex<double> i(0, 1);
+        const std::complex<Real> i(0, 1);
 
         if (cpxLog_ == AngledContour || cpxLog_ == AngledContourNoCV || cpxLog_ == AsymptoticChF) {
             const std::complex<Real> h_u(u, u*tanPhi_ - alpha_);
@@ -568,10 +567,10 @@ namespace QuantLib {
                        +std::cos(0.5*phiFreq)*(M_PI+2.0*Si(0.5*phiFreq)))).real();
         }
         else if (cpxLog_ == AngledContourNoCV) {
-            return     ((alpha_ <=  0.0)? fwd_ : 0.0)
-                  -    ((alpha_ <= -1.0)? strike_ : 0.0)
-                  -0.5*((alpha_ ==  0.0)? fwd_ :0.0)
-                  +0.5*((alpha_ == -1.0)? strike_: 0.0);
+            return     ((alpha_ <=  0.0)? fwd_ : Real(0.0) )
+                  -    ((alpha_ <= -1.0)? strike_ : Real(0.0) )
+                  -0.5*((alpha_ ==  0.0)? fwd_ : Real(0.0) )
+                  +0.5*((alpha_ == -1.0)? strike_: Real(0.0) );
         }
         else
             QL_FAIL("unknown control variate");

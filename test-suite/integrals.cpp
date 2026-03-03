@@ -483,7 +483,7 @@ BOOST_AUTO_TEST_CASE(testExponentialIntegral) {
 
     for (const auto& i : data) {
         const Real x = i[0];
-        const Real y = (std::abs(i[1]) < 1e-12) ? 0.0 : i[1];
+        const Real y = (std::abs(i[1]) < 1e-12) ? Real(0.0) : i[1];
         const std::complex<Real> z(x, y);
 
         const std::complex<Real> si = Si(z);
@@ -631,7 +631,7 @@ BOOST_AUTO_TEST_CASE(testExponentialIntegralLimits) {
             const std::complex<Real> z = std::polar(largeR, phi);
             const std::complex<Real> ei = Ei(z);
 
-            const Real limit_ei_imag = boost::math::sign(z.imag())*M_PI;
+            const Real limit_ei_imag = aadc::sign(z.imag())*M_PI;
             BOOST_CHECK(close_enough(ei.real(), 0.0));
             QL_CHECK_CLOSE(ei.imag(), limit_ei_imag, tol);
         }

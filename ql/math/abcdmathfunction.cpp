@@ -97,7 +97,7 @@ namespace QuantLib {
         // TODO check if minimum
         // TODO check if maximum at +inf
         Real zeroFirstDerivative = 1.0/c_-a_/b_;
-        return (zeroFirstDerivative>0.0 ? zeroFirstDerivative : 0.0);
+        return (zeroFirstDerivative>0.0 ? zeroFirstDerivative : Real(0.0) );
     }
 
     Real AbcdMathFunction::definiteIntegral(Time t1,

@@ -127,7 +127,7 @@ namespace QuantLib {
                 npv +=
                     ext::dynamic_pointer_cast<Coupon>(i)->accrualStartDate() >= iterExerciseDate ?
                         Real(i->amount() * disTs_->discount(i->date())) :
-                        0.0;
+                        Real(0.0);
             }
             if (j == 0)
                 npv *= -1.0;

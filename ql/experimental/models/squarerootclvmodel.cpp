@@ -80,16 +80,16 @@ namespace QuantLib {
 
         std::sort(x.begin(), x.end());
 
-        const boost::math::non_central_chi_squared_distribution<Real>
+        const aadcboost::math::non_central_chi_squared_distribution<Real>
             dist(p.first, p.second);
 
         const Real xMin = std::max(x.front(),
             (pMin_ == Null<Real>())
-                ? 0.0 : boost::math::quantile(dist, pMin_));
+                ? Real(0.0) : Real(aadcboost::math::quantile(dist, pMin_)));
 
         const Real xMax = std::min(x.back(),
             (pMax_ == Null<Real>())
-            ? QL_MAX_REAL : boost::math::quantile(dist, pMax_));
+            ? Real(QL_MAX_REAL) : Real(aadcboost::math::quantile(dist, pMax_)));
 
         const Real b = xMin - x.front();
         const Real a = (xMax - xMin)/(x.back() - x.front());
@@ -105,12 +105,12 @@ namespace QuantLib {
 
         const Array x = collocationPointsX(d);
         const std::pair<Real, Real> params = nonCentralChiSquaredParams(d);
-        const boost::math::non_central_chi_squared_distribution<Real>
+        const aadcboost::math::non_central_chi_squared_distribution<Real>
             dist(params.first, params.second);
 
         Array s(x.size());
         for (Size i=0, n=s.size(); i < n; ++i) {
-            const Real q = boost::math::cdf(dist, x[i]);
+            const Real q = aadcboost::math::cdf(dist, x[i]);
 
             s[i] = invCDF(d, q);
         }

@@ -1030,7 +1030,7 @@ namespace QuantLib {
         Time fixingTime = termStructure()->timeFromReference(expiry);
         Time referenceTime =
             referenceDate == Date()
-                ? 0.0
+                ? Time(0.0)
                 : termStructure()->timeFromReference(referenceDate);
 
         Array yg = yGrid(modelSettings_.yStdDevs_, modelSettings_.yGridPoints_,
@@ -1100,7 +1100,7 @@ namespace QuantLib {
         Time fixingTime = termStructure()->timeFromReference(expiry);
         Time referenceTime =
             referenceDate == Date()
-                ? 0.0
+                ? Time(0.0)
                 : termStructure()->timeFromReference(referenceDate);
 
         Array yg = yGrid(modelSettings_.yStdDevs_, modelSettings_.yGridPoints_,

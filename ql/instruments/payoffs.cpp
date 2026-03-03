@@ -129,9 +129,9 @@ namespace QuantLib {
     Real AssetOrNothingPayoff::operator()(Real price) const {
         switch (type_) {
           case Option::Call:
-            return (price-strike_ > 0.0 ? price : 0.0);
+            return (price-strike_ > 0.0 ? price : Real(0.0) );
           case Option::Put:
-            return (strike_-price > 0.0 ? price : 0.0);
+            return (strike_-price > 0.0 ? price : Real(0.0) );
           default:
             QL_FAIL("unknown/illegal option type");
         }
@@ -154,9 +154,9 @@ namespace QuantLib {
     Real CashOrNothingPayoff::operator()(Real price) const {
         switch (type_) {
           case Option::Call:
-            return (price-strike_ > 0.0 ? cashPayoff_ : 0.0);
+            return (price-strike_ > 0.0 ? cashPayoff_ : Real(0.0) );
           case Option::Put:
-            return (strike_-price > 0.0 ? cashPayoff_ : 0.0);
+            return (strike_-price > 0.0 ? cashPayoff_ : Real(0.0) );
           default:
             QL_FAIL("unknown/illegal option type");
         }
@@ -178,9 +178,9 @@ namespace QuantLib {
     Real GapPayoff::operator()(Real price) const {
         switch (type_) {
           case Option::Call:
-            return (price-strike_ >= 0.0 ? Real(price-secondStrike_) : 0.0);
+            return (price-strike_ >= 0.0 ? Real(price-secondStrike_) : Real(0.0) );
           case Option::Put:
-              return (strike_ - price >= 0.0 ? Real(secondStrike_ - price) : 0.0);
+              return (strike_ - price >= 0.0 ? Real(secondStrike_ - price) : Real(0.0) );
           default:
             QL_FAIL("unknown/illegal option type");
         }
@@ -195,7 +195,7 @@ namespace QuantLib {
     }
 
     Real SuperFundPayoff::operator()(Real price) const {
-        return (price>=strike_ && price<secondStrike_) ? Real(price/strike_) : 0.0;
+        return (price>=strike_ && price<secondStrike_) ? Real(price/strike_) : Real(0.0) ;
     }
 
     void SuperFundPayoff::accept(AcyclicVisitor& v) {
@@ -212,7 +212,7 @@ namespace QuantLib {
     }
 
     Real SuperSharePayoff::operator()(Real price) const {
-        return (price>=strike_ && price<secondStrike_) ? cashPayoff_ : 0.0;
+        return (price>=strike_ && price<secondStrike_) ? cashPayoff_ : Real(0.0) ;
     }
 
     void SuperSharePayoff::accept(AcyclicVisitor& v) {

@@ -2475,7 +2475,7 @@ BOOST_AUTO_TEST_CASE(testDiffusionAndDriftSlvProcess) {
 
             // full truncation scheme
             xt[0] = x[0];
-            xt[1] = (x[1] > 0)? x[1] : 0.0;
+            xt[1] = (x[1] > 0)? x[1] : Real(0.0);
 
             x = slvProcess->apply(x,
                     slvProcess->diffusion(t, xt)*sqrtDt*dw

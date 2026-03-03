@@ -40,7 +40,7 @@ namespace QuantLib {
 
     Real CEVRNDCalculator::massAtZero(Time t) const {
         if (delta_ < 2.0)
-            return 1.0-boost::math::gamma_p(-0.5*delta_+1.0,x0_/(2.0*t));
+            return 1.0-aadcboost::math::gamma_p(-0.5*delta_+1.0,x0_/(2.0*t));
         else
             return 0.0;
     }
@@ -58,13 +58,13 @@ namespace QuantLib {
         const Real y = X(f);
 
         if (delta_ < 2.0) {
-            return boost::math::pdf(
-                boost::math::non_central_chi_squared_distribution<Real>(
+            return aadcboost::math::pdf(
+                aadcboost::math::non_central_chi_squared_distribution<Real>(
                     4.0-delta_, y/t), x0_/t)/t * 2.0*(1.0-beta_)*y/f;
         }
         else {
-            return boost::math::pdf(
-                boost::math::non_central_chi_squared_distribution<Real>(
+            return aadcboost::math::pdf(
+                aadcboost::math::non_central_chi_squared_distribution<Real>(
                     delta_, x0_/t), y/t)/t * 2.0*(beta_-1.0)*y/f;
         }
     }
@@ -73,12 +73,12 @@ namespace QuantLib {
         const Real y = X(f);
 
         if (delta_ < 2.0)
-            return 1.0 - boost::math::cdf(
-                boost::math::non_central_chi_squared_distribution<Real>(
+            return 1.0 - aadcboost::math::cdf(
+                aadcboost::math::non_central_chi_squared_distribution<Real>(
                     2.0-delta_, y/t), x0_/t);
         else
-            return 1.0 - boost::math::cdf(
-                boost::math::non_central_chi_squared_distribution<Real>(
+            return 1.0 - aadcboost::math::cdf(
+                aadcboost::math::non_central_chi_squared_distribution<Real>(
                     delta_, x0_/t), y/t);
     }
 
@@ -122,8 +122,8 @@ namespace QuantLib {
             }
         }
         else {
-            const Real x = t * boost::math::quantile(
-                boost::math::non_central_chi_squared_distribution<Real>(
+            const Real x = t * aadcboost::math::quantile(
+                aadcboost::math::non_central_chi_squared_distribution<Real>(
                     delta_, x0_/t), 1-q);
             return invX(x);
         }
