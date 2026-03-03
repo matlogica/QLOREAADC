@@ -26,6 +26,7 @@
 #define quantlib_errors_hpp
 
 #include <ql/qldefines.hpp>
+#include <ql/types.hpp>
 #include <ql/shared_ptr.hpp>
 #include <boost/assert.hpp>
 #include <boost/current_function.hpp>
@@ -115,8 +116,8 @@ QL_MULTILINE_ASSERTION_END
     \brief throw an error if the given pre-condition is not verified
 */
 #define QL_REQUIRE(condition,message) \
-QL_MULTILINE_ASSERTION_BEGIN \
-if (!(condition)) { \
+ QL_MULTILINE_ASSERTION_BEGIN \
+ if (!AADC_QL_REQUIRE_HELPER((condition))) { \
     std::ostringstream _ql_msg_stream; \
     _ql_msg_stream << message; \
     throw QuantLib::Error(__FILE__,__LINE__, \
