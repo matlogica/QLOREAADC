@@ -475,7 +475,7 @@ BOOST_AUTO_TEST_CASE(testHaugValues) {
     auto runTest = [&](const NewBarrierOptionData& value, const bool useZeroSpot, const bool useTriggeredBarrier) {
         Date exDate = today + timeToDays(value.t);
 
-        spot->setValue(useZeroSpot ? 0.0 : value.s);
+        spot->setValue(useZeroSpot ? Real(0.0) : value.s);
         qRate->setValue(value.q);
         rRate->setValue(value.r);
         vol->setValue(value.v);

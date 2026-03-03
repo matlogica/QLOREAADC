@@ -107,7 +107,7 @@ namespace QuantLib {
         std::vector<Real> modifiedVariances(numberOfRates, 0.0);
         const std::vector<Time>& evolutionTimes = evolution.evolutionTimes();
         for (Size i=0; i<numberOfSteps; ++i) {
-            Real s = (i==0 ? 0.0 : evolutionTimes[i-1]);
+            Real s = (i==0 ? Real(0.0) : evolutionTimes[i-1]);
             for (Size j=i; j<numberOfRates; ++j) {
                 const std::vector<Real>& var = displacedSwapVariances[j]->variances();
                 originalVariances[j]+=var[i];

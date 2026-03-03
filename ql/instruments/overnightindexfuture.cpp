@@ -138,7 +138,7 @@ namespace QuantLib {
     }
 
     Real OvernightIndexFuture::convexityAdjustment() const {
-        return convexityAdjustment_.empty() ? 0.0 : convexityAdjustment_->value();
+        return convexityAdjustment_.empty() ? Real(0.0) : convexityAdjustment_->value();
     }
 
     void OvernightIndexFuture::performCalculations() const {

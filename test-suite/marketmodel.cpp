@@ -577,7 +577,7 @@ void checkForwardsAndOptionlets(const SequenceStatisticsInc& stats,
                                << "\t" << io::rate(errors[i+N])
                                << "; discrepancy = "
                                << (results[i+N]-expectedCaplets[i])/(errors[i+N] == 0.0 ?
-                                                                     1.0 : errors[i+N])
+                                                                     Real(1.0) : errors[i+N])
                                << "\n");
         }
         BOOST_ERROR("test failed");
@@ -643,7 +643,7 @@ void checkNormalForwardsAndOptionlets(const SequenceStatisticsInc& stats,
                                << "; expected: " << io::rate(expectedCaplets[i])
                                << "; discrepancy = "
                                << (results[i+N]-expectedCaplets[i])/(errors[i+N] == 0.0 ?
-                                                                     1.0 : errors[i+N])
+                                                                     Real(1.0) : errors[i+N])
                                << " standard errors");
         }
         BOOST_ERROR("test failed");
@@ -4636,7 +4636,7 @@ BOOST_AUTO_TEST_CASE(testCovariance) {
             if (model != nullptr) {
                 for(Size i=0;i<evolTimes[l].size();i++) {
                     Matrix cov = model->covariance(i);
-                    Real dt = evolTimes[l][i] - (i>0 ? evolTimes[l][i-1] : 0.0);
+                    Real dt = evolTimes[l][i] - (i>0 ? evolTimes[l][i-1] : Real(0.0));
                     for(Size x=0;x<n-1;x++) {
                         for(Size y=0;y<n-1;y++) {
                             if(std::min(rateTimes[x],rateTimes[y])>=evolTimes[l][i]

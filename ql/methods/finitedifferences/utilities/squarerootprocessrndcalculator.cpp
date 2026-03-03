@@ -36,10 +36,10 @@ namespace QuantLib {
         const Real k   = d_/(1-e);
         const Real ncp = k*v0_*e;
 
-        const boost::math::non_central_chi_squared_distribution<Real>
+        const aadcboost::math::non_central_chi_squared_distribution<Real>
             dist(df_, ncp);
 
-        return boost::math::pdf(dist, v*k) * k;
+        return aadcboost::math::pdf(dist, v*k) * k;
     }
 
     Real SquareRootProcessRNDCalculator::cdf(Real v, Time t) const {
@@ -47,10 +47,10 @@ namespace QuantLib {
         const Real k   = d_/(1-e);
         const Real ncp = k*v0_*e;
 
-        const boost::math::non_central_chi_squared_distribution<Real>
+        const aadcboost::math::non_central_chi_squared_distribution<Real>
             dist(df_, ncp);
 
-        return boost::math::cdf(dist, v*k);
+        return aadcboost::math::cdf(dist, v*k);
     }
 
     Real SquareRootProcessRNDCalculator::invcdf(Real q, Time t) const {
@@ -58,10 +58,10 @@ namespace QuantLib {
         const Real k   = d_/(1-e);
         const Real ncp = k*v0_*e;
 
-        const boost::math::non_central_chi_squared_distribution<Real>
+        const aadcboost::math::non_central_chi_squared_distribution<Real>
             dist(df_, ncp);
 
-        return boost::math::quantile(dist, q) / k;
+        return aadcboost::math::quantile(dist, q) / k;
     }
 
     Real SquareRootProcessRNDCalculator::stationary_pdf(Real v) const {
@@ -69,20 +69,20 @@ namespace QuantLib {
         const Real beta = alpha/theta_;
 
         return std::pow(beta, alpha)*std::pow(v, alpha-1)
-                *std::exp(-beta*v-boost::math::lgamma(alpha));
+                *std::exp(-beta*v-aadcboost::math::lgamma(alpha));
     }
 
     Real SquareRootProcessRNDCalculator::stationary_cdf(Real v) const {
         const Real alpha = 0.5*df_;
         const Real beta = alpha/theta_;
 
-        return boost::math::gamma_p(alpha, beta*v);
+        return aadcboost::math::gamma_p(alpha, beta*v);
     }
 
     Real SquareRootProcessRNDCalculator::stationary_invcdf(Real q) const {
         const Real alpha = 0.5*df_;
         const Real beta = alpha/theta_;
 
-        return boost::math::gamma_p_inv(alpha, q)/beta;
+        return aadcboost::math::gamma_p_inv(alpha, q)/beta;
     }
 }

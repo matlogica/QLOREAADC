@@ -47,10 +47,10 @@ namespace QuantLib {
         Size lagrangeOrder, Real pMax, Real pMin)
     : x_(M_SQRT2*GaussHermiteIntegration(lagrangeOrder).x()),
       sigma_( (pMax != Null<Real>())
-              ? x_.back() / InverseCumulativeNormal()(pMax)
+              ? Real(x_.back() / InverseCumulativeNormal()(pMax))
               : (pMin != Null<Real>())
                   ? Real(x_.front() / InverseCumulativeNormal()(pMin))
-                  : 1.0),
+                  : Real(1.0)),
       y_(g(sigma_, x_, invCDF)),
       interpl_(x_.begin(), x_.end(), y_.begin()) {
     }

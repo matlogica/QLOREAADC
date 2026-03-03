@@ -193,7 +193,7 @@ namespace QuantLib {
     }
 
     Real FuturesRateHelper::convexityAdjustment() const {
-        return convAdj_.empty() ? 0.0 : convAdj_->value();
+        return convAdj_.empty() ? Real(0.0) : convAdj_->value();
     }
 
     void FuturesRateHelper::accept(AcyclicVisitor& v) {
@@ -745,7 +745,7 @@ namespace QuantLib {
         // weak implementation... to be improved
         static const Spread basisPoint = 1.0e-4;
         Real floatingLegNPV = swap_->floatingLegNPV();
-        Spread spread = spread_.empty() ? 0.0 : spread_->value();
+        Spread spread = spread_.empty() ? Real(0.0) : spread_->value();
         Real spreadNPV = swap_->floatingLegBPS()/basisPoint*spread;
         Real totNPV = - (floatingLegNPV+spreadNPV);
         Real result = totNPV/(swap_->fixedLegBPS()/basisPoint);

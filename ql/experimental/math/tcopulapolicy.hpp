@@ -93,7 +93,7 @@ namespace QuantLib {
         }
         //! Cumulative probability of the idiosyncratic factors (all the same)
         Probability cumulativeZ(Real z) const {
-            return boost::math::cdf(distributions_.back(), z / 
+            return aadcboost::math::cdf(distributions_.back(), z /
                 varianceFactors_.back());
         }
         /*! Probability density of a given realization of values of the systemic
@@ -108,7 +108,7 @@ namespace QuantLib {
     #endif
             Real prodDensities = 1.;
             for(Size i=0; i<m.size(); i++) 
-                prodDensities *= boost::math::pdf(distributions_[i], 
+                prodDensities *= aadcboost::math::pdf(distributions_[i],
                     m[i] /varianceFactors_[i]) /varianceFactors_[i];
                  // accumulate lambda
             return prodDensities;
@@ -129,7 +129,7 @@ namespace QuantLib {
         factors following the same distribution.
         */
         Real inverseCumulativeZ(Probability p) const {
-            return boost::math::quantile(distributions_.back(), p)
+            return aadcboost::math::quantile(distributions_.back(), p)
                 * varianceFactors_.back();
         }
         /*! Returns the inverse of the cumulative distribution of the 
@@ -140,13 +140,13 @@ namespace QuantLib {
             QL_REQUIRE(iFactor < distributions_.size()-1, 
                 "Random factor variable index out of bounds.");
     #endif
-            return boost::math::quantile(distributions_[iFactor], p)
+            return aadcboost::math::quantile(distributions_[iFactor], p)
                 * varianceFactors_[iFactor];
         }
         //to use this (by default) version, the generator must be a uniform one.
         std::vector<Real> allFactorCumulInverter(const std::vector<Real>& probs) const;
     private:
-        mutable std::vector<boost::math::students_t_distribution<Real> > distributions_;
+        mutable std::vector<aadcboost::math::students_t_distribution<Real> > distributions_;
         mutable std::vector<Real> varianceFactors_;
         mutable std::vector<CumulativeBehrensFisher> latentVarsCumul_;
         mutable std::vector<InverseCumulativeBehrensFisher> latentVarsInverters_;

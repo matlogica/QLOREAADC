@@ -299,7 +299,7 @@ namespace QuantLib {
         if (price.isValid()) {
             Real dirtyPrice =
                 price.amount() +
-                (price.type() == Bond::Price::Clean ? bond.accruedAmount(settlement) : 0);
+                (price.type() == Bond::Price::Clean ? bond.accruedAmount(settlement) : Real(0) );
 
             Real currentNotional = bond.notional(settlement);
             npv = dirtyPrice / 100.0 * currentNotional;
@@ -573,7 +573,7 @@ namespace QuantLib {
 
         Real dirtyPrice =
             price.amount() +
-            (price.type() == Bond::Price::Clean ? bond.accruedAmount(settlement) : 0);
+            (price.type() == Bond::Price::Clean ? bond.accruedAmount(settlement) : Real(0) );
 
         dirtyPrice /= 100.0 / bond.notional(settlement);
 

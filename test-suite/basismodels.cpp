@@ -212,7 +212,7 @@ void testSwaptioncfs(bool contTenorSpread) {
     // However, if indexed coupons are used the floating leg is not at par,
     // so we need to relax the tolerance to a level at which it will only
     // catch large errors.
-    Real tol2 = usingAtParCoupons ? tol : 0.02;
+    Real tol2 = usingAtParCoupons ? tol : Real(0.02);
 
     SwaptionCashFlows singleCurveCashFlows(swaption, proj6mYTS, contTenorSpread);
     for (Size k = 1; k < singleCurveCashFlows.floatWeights().size() - 1; ++k) {

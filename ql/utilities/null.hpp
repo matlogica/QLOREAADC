@@ -70,7 +70,19 @@ namespace QuantLib {
                 return T();
             }
         }
+    #ifdef AADC_QL
+        T operator-() const noexcept { return -T(*this); }
+    #endif
     };
+
+    #ifdef AADC_QL
+    inline bool operator!=(const Real& x, const Null<Real>&) {
+        return x.val != Real(Null<Real>()).val;
+    }
+    inline bool operator!=(const QuantLib::BigNatural& x, const Null<Real>&) {
+        return x != Real(Null<Real>()).val;
+    }
+    #endif
 
     #endif
 

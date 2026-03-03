@@ -41,32 +41,32 @@ namespace QuantLib {
     class TanhSinhIntegral : public Integrator {
       public:
         TanhSinhIntegral(
-            Real relTolerance = std::sqrt(std::numeric_limits<Real>::epsilon()),
+            Real relTolerance = std::sqrt(std::numeric_limits<double>::epsilon()),
             Size maxRefinements = 15,
-            Real minComplement = std::numeric_limits<Real>::min() * 4
+            Real minComplement = std::numeric_limits<double>::min() * 4
             )
       : Integrator(QL_MAX_REAL, Null<Size>()),
-        relTolerance_(relTolerance),
-        tanh_sinh_(maxRefinements, minComplement) {}
+        relTolerance_(AAD_PASSIVE(relTolerance)),
+        tanh_sinh_(maxRefinements, AAD_PASSIVE(minComplement)) {}
 
       protected:
         Real integrate(const std::function<Real(Real)>& f, Real a, Real b)
         const override {
-            Real error;
-            Real value = tanh_sinh_.integrate(
-                [this, f](Real x)-> Real {
+            double error;
+            double value = tanh_sinh_.integrate(
+                [this, &f](double x)-> double {
                     increaseNumberOfEvaluations(1);
-                    return f(x);
+                    return AAD_PASSIVE(f(Real(x)));
                 },
-                a, b, relTolerance_, &error);
-            setAbsoluteError(error);
+                AAD_PASSIVE(a), AAD_PASSIVE(b), relTolerance_, &error);
+            setAbsoluteError(Real(error));
 
-            return value;
+            return Real(value);
         }
 
       private:
-        const Real relTolerance_;
-        mutable boost::math::quadrature::tanh_sinh<Real> tanh_sinh_;
+        const double relTolerance_;
+        mutable boost::math::quadrature::tanh_sinh<double> tanh_sinh_;
     };
 }
 

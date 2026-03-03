@@ -46,7 +46,7 @@ namespace QuantLib {
             rateTimes_.size()-1 << ")");
         AbcdFunction abcd(a,b,c,d);
         for (Size i=0; i<=resetIndex; ++i) {
-            Time startTime = (i==0 ? 0.0 : rateTimes_[i-1]);
+            Time startTime = (i==0 ? Real(0.0) : rateTimes_[i-1]);
             variances_[i] = abcd.variance(startTime,
                 rateTimes_[i],
                 rateTimes_[resetIndex]);

@@ -99,8 +99,8 @@ namespace QuantLib {
     }
 
     Real GaussNonCentralChiSquaredPolynomial::w(Real x) const {
-        return boost::math::pdf(
-            boost::math::non_central_chi_squared_distribution<Real>
+        return aadcboost::math::pdf(
+            aadcboost::math::non_central_chi_squared_distribution<Real>
                 (nu_, lambda_), x);    }
 
 }

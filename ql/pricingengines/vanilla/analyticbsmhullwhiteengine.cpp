@@ -51,7 +51,7 @@ namespace QuantLib {
                 return volTS_->blackVariance(t, strike, true)+varianceOffset_;
             }
             Volatility blackVolImpl(Time t, Real strike) const override {
-                Time nonZeroMaturity = (t==0.0 ? 0.00001 : t);
+                Time nonZeroMaturity = (t==0.0 ? Real(0.00001) : t);
                 Real var = blackVarianceImpl(nonZeroMaturity, strike);
                 return std::sqrt(var/nonZeroMaturity);
             }

@@ -203,7 +203,7 @@ for (auto const& m : map_)
                                                         << coordinates.size());
         if (numberOfCoordinatesIncluded_ == 0) {
             Real val = y_(coordinates);
-            return val == Null<Real>() ? 0.0 : val;
+            return val == Null<Real>() ? Real(0.0) : val;
         } else {
             return interpolatedValues_[layout_->index(numberOfCoordinatesIncluded_ == x_.size() ?
                                                           coordinates :

@@ -254,7 +254,7 @@ Gaussian1dModel::zerobond(const Date &maturity, const Date &referenceDate,
     return zerobond(termStructure()->timeFromReference(maturity),
                     referenceDate != Date()
                         ? termStructure()->timeFromReference(referenceDate)
-                        : 0.0,
+                        : Time(0.0),
                     y, yts);
 }
 }

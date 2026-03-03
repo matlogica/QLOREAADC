@@ -98,8 +98,8 @@ namespace QuantLib {
             QL_REQUIRE(couponPricer, "pricer not set");
         }
 
-        Rate floorletRate = isFloored_ ? couponPricer->floorletRate(effectiveFloor()) : 0.0;
-        Rate capletRate = isCapped_? couponPricer->capletRate(effectiveCap()) : 0.0;
+        Rate floorletRate = isFloored_ ? couponPricer->floorletRate(effectiveFloor()) : Real(0.0);
+        Rate capletRate = isCapped_? couponPricer->capletRate(effectiveCap()) : Real(0.0);
 
         return swapletRate + floorletRate - capletRate;
     }
