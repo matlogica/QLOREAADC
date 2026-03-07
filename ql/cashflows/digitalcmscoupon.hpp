@@ -12,7 +12,7 @@
  under the terms of the QuantLib license.  You should have received a
  copy of the license along with this program; if not, please email
  <quantlib-dev@lists.sf.net>. The license is also available online at
- <http://quantlib.org/license.shtml>.
+ <https://www.quantlib.org/license.shtml>.
 
  This program is distributed in the hope that it will be useful, but WITHOUT
  ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
@@ -84,6 +84,7 @@ namespace QuantLib {
         DigitalCmsLeg& withPutPayoffs(const std::vector<Rate>& payoffs);
         DigitalCmsLeg& withReplication(const ext::shared_ptr<DigitalReplication>&);
         DigitalCmsLeg& withNakedOption(bool nakedOption = true);
+        DigitalCmsLeg& withPaymentDates(const std::vector<Date>& paymentDates);
 
         operator Leg() const;
       private:
@@ -104,6 +105,7 @@ namespace QuantLib {
         bool putATM_ = false;
         ext::shared_ptr<DigitalReplication> replication_;
         bool nakedOption_;
+        std::vector<QuantLib::Date> paymentDates_;
     };
 
 }
