@@ -347,7 +347,7 @@ namespace QuantLib {
         for (Size i=0; i < expiryTimes_.size(); ++i) {
             expiryTimes_[i] =
                 dc.yearFraction(rTS_->referenceDate(), expiries_[i]);
-            dT_[i] = expiryTimes_[i] - ( (i==0)? 0.0 : expiryTimes_[i-1]);
+            dT_[i] = expiryTimes_[i] - ( (i==0)? Real(0.0) : expiryTimes_[i-1]);
         }
 
         mesher_ =

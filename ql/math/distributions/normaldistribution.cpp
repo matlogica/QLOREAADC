@@ -173,8 +173,8 @@ namespace QuantLib {
     : average_(average), sigma_(sigma) {}
 
     Real MaddockInverseCumulativeNormal::operator()(Real x) const {
-        return boost::math::quantile(
-            boost::math::normal_distribution<Real>(average_, sigma_), x);
+        return aadcboost::math::quantile(
+            aadcboost::math::normal_distribution<Real>(average_, sigma_), x);
     }
 
     MaddockCumulativeNormal::MaddockCumulativeNormal(
@@ -182,7 +182,7 @@ namespace QuantLib {
     : average_(average), sigma_(sigma) {}
 
     Real MaddockCumulativeNormal::operator()(Real x) const {
-        return boost::math::cdf(
-            boost::math::normal_distribution<Real>(average_, sigma_), x);
+        return aadcboost::math::cdf(
+            aadcboost::math::normal_distribution<Real>(average_, sigma_), x);
     }
 }

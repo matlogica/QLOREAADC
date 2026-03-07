@@ -347,7 +347,7 @@ namespace QuantLib {
                                                (event1Time - event0Time));
                             Array yg = model_->yGrid(
                                 stddevs_, integrationPoints_, event1Time,
-                                event0Time, event0 > expiry ? z[k] : 0.0);
+                                event0Time, event0 > expiry ? z[k] : Real(0.0) );
                             CubicInterpolation payoff0(
                                 z.begin(), z.end(), npvp1[m].begin(),
                                 CubicInterpolation::Spline, true,
@@ -680,7 +680,7 @@ namespace QuantLib {
             for (Size i = 0; i < noEx+1; i++) {
                 prob[i] = npvp1[i][0] *
                           (probabilities_ == Naive
-                               ? 1.0
+                               ? Real(1.0)
                                : model_->numeraire(0.0, 0.0, discountCurve_));
             }
             results_.additionalResults["probabilities"] = prob;

@@ -238,7 +238,7 @@ namespace QuantLib {
         Date today = Settings::instance().evaluationDate();
         bool enforceTodaysHistoricFixings =
             Settings::instance().enforcesTodaysHistoricFixings();
-        Rate underlyingRate = nakedOption_ ? 0.0 : underlying_->rate();
+        Rate underlyingRate = nakedOption_ ? Real(0.0) : underlying_->rate();
         if (fixingDate < today ||
             ((fixingDate == today) && enforceTodaysHistoricFixings)) {
             // must have been fixed

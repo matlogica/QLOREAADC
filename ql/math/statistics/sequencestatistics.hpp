@@ -168,7 +168,7 @@ namespace QuantLib {
 
     template <class Stat>
     inline Real GenericSequenceStatistics<Stat>::weightSum() const {
-        return (stats_.empty()) ? 0.0 : stats_[0].weightSum();
+        return (stats_.empty()) ? Real(0.0) : stats_[0].weightSum();
     }
 
 

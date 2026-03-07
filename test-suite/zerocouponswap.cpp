@@ -130,12 +130,12 @@ void checkReplicationOfZeroCouponSwapNPV(const Date& start,
     Date paymentDate =
         vars.calendar.advance(end, vars.paymentDelay * Days, vars.businessConvention);
     Real discountAtPayment =
-        paymentDate < vars.settlement ? 0.0 : vars.euriborHandle->discount(paymentDate);
+        paymentDate < vars.settlement ? Real(0.0) : vars.euriborHandle->discount(paymentDate);
     Real expectedFixedLegNPV = -type * discountAtPayment * vars.finalPayment;
 
     auto subPeriodCpn = vars.createMultipleResetsCoupon(start, end);
     Real expectedFloatLegNPV =
-        paymentDate < vars.settlement ? 0.0 : Real(Integer(type) * discountAtPayment * subPeriodCpn->amount());
+        paymentDate < vars.settlement ? Real(0.0) : Real(Integer(type) * discountAtPayment * subPeriodCpn->amount());
 
     Real expectedNPV = expectedFloatLegNPV + expectedFixedLegNPV;
 

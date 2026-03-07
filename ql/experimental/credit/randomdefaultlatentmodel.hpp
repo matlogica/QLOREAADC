@@ -479,7 +479,7 @@ namespace QuantLib {
 
         std::sort(losses.begin(), losses.end());
         Real posit = std::ceil(percent * nSims_);
-        posit = posit >= 0. ? posit : 0.;
+        posit = posit >= 0. ? posit : Real(0.);
         Size position = static_cast<Size>(posit);
         Real perctlInf = losses[position];//q_{\alpha}
 

@@ -73,8 +73,8 @@ namespace QuantLib {
             inheritedVolatilityType_ = true;
             volType_ = cmsPricer->swaptionVolatility()->volatilityType();
         } else {
-            shift1_ = shift1 == Null<Real>() ? 0.0 : shift1;
-            shift2_ = shift2 == Null<Real>() ? 0.0 : shift2;
+            shift1_ = shift1 == Null<Real>() ? Real(0.0) : shift1;
+            shift2_ = shift2 == Null<Real>() ? Real(0.0) : shift2;
             inheritedVolatilityType_ = false;
             volType_ = *volatilityType;
         }
@@ -159,7 +159,7 @@ namespace QuantLib {
 
         discount_ = paymentDate_ > couponDiscountCurve_->referenceDate()
                         ? couponDiscountCurve_->discount(paymentDate_)
-                        : 1.0;
+                        : Real(1.0);
 
         spreadLegValue_ = spread_ * coupon_->accrualPeriod() * discount_;
 

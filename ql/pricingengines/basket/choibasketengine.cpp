@@ -33,7 +33,6 @@
 #include <ql/pricingengines/basket/singlefactorbsmbasketengine.hpp>
 #include <ql/termstructures/volatility/equityfx/blackconstantvol.hpp>
 
-#include <boost/math/special_functions/sign.hpp>
 
 namespace QuantLib {
 
@@ -106,9 +105,9 @@ namespace QuantLib {
 
         bool flip = false;
         for (Size i=0; i < n_; ++i)
-            if (boost::math::sign(g[i])*vStar1[i] < tol*stdDev[i]) {
+            if (aadc::sign(g[i])*vStar1[i] < tol*stdDev[i]) {
                 flip = true;
-                vStar1[i] = eps * boost::math::sign(g[i]) * stdDev[i];
+                vStar1[i] = eps * aadc::sign(g[i]) * stdDev[i];
             }
 
         Array q1(n_);

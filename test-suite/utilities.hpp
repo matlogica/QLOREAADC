@@ -55,6 +55,11 @@ namespace QuantLib {
     inline double value(double x) {
         return x;
     }
+#ifdef AADC_QL
+    inline double value(const idouble& x) {
+        return AAD_PASSIVE(x);
+    }
+#endif
 }
 
 using QuantLib::value;

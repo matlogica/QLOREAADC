@@ -323,7 +323,7 @@ namespace QuantLib {
         for (Size i=1; i<notionalSchedule_.size(); ++i) {
             Real R = i < redemptions.size() ? redemptions[i] :
                      !redemptions.empty()   ? redemptions.back() :
-                                              100.0;
+                                              Real(100.0);
             Real amount = (R/100.0)*(notionals_[i-1]-notionals_[i]);
             ext::shared_ptr<CashFlow> payment;
             if (i < notionalSchedule_.size()-1)

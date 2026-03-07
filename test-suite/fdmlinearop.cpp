@@ -121,8 +121,8 @@ class ExpressPayoff : public Payoff {
     std::string description() const override { return "ExpressPayoff"; }
 
     Real operator()(Real s) const override {
-        return  ((s >= 100.0) ? 108.0 : 100.0)
-              - ((s <= 75.0) ? Real(100.0 - s) : 0.0);
+        return  ((s >= 100.0) ? Real(108.0) : Real(100.0))
+              - ((s <= 75.0) ? Real(100.0 - s) : Real(0.0));
     }
 };
 

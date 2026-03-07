@@ -214,10 +214,10 @@ class InverseNonCentralChiSquared {
     : dist_(df, ncp) {}
 
     Real operator()(Real x) const {
-        return boost::math::quantile(dist_, x);
+        return aadcboost::math::quantile(dist_, x);
     }
   private:
-    const boost::math::non_central_chi_squared_distribution<Real> dist_;
+    const aadcboost::math::non_central_chi_squared_distribution<Real> dist_;
 };
 
 

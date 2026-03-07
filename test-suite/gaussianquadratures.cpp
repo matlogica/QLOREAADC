@@ -87,13 +87,13 @@ Real x_inv_cosh(Real x) {
 }
 
 Real x_x_nonCentralChiSquared(Real x) {
-    return x * x * boost::math::pdf(
-            boost::math::non_central_chi_squared_distribution<Real>(4.0,1.0),x);
+    return x * x * aadcboost::math::pdf(
+            aadcboost::math::non_central_chi_squared_distribution<Real>(4.0,1.0),x);
 }
 
 Real x_sin_exp_nonCentralChiSquared(Real x) {
-    return x * std::sin(0.1*x) * std::exp(0.3*x) * boost::math::pdf(
-            boost::math::non_central_chi_squared_distribution<Real>(1.0,1.0),x);
+    return x * std::sin(0.1*x) * std::exp(0.3*x) * aadcboost::math::pdf(
+            aadcboost::math::non_central_chi_squared_distribution<Real>(1.0,1.0),x);
 }
 
 template <class T>
@@ -367,7 +367,7 @@ BOOST_AUTO_TEST_CASE(testMultiDimensionalGaussIntegration) {
         Matrix a(n, n);
         for (Size i=0; i < n; ++i)
             for (Size j=0; j < n; ++j)
-                a[i][j] = (i==j) ? (i+1) : rng.nextReal();
+                a[i][j] = (i==j) ? Real(i+1) : rng.nextReal();
 
         const Matrix A = a*transpose(a);
         const Matrix invA = inverse(A);
@@ -399,7 +399,7 @@ BOOST_AUTO_TEST_CASE(testMultiDimensionalGaussIntegration) {
     Matrix a(3, 3);
     for (Size i=0; i < 3; ++i)
         for (Size j=0; j < 3; ++j)
-            a[i][j] = (i==j) ? (i+1) : rng.nextReal();
+            a[i][j] = (i==j) ? Real(i+1) : rng.nextReal();
 
     const Matrix A = a*transpose(a);
     const Matrix invA = inverse(A);
