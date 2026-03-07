@@ -60,8 +60,8 @@ namespace QuantLib {
             process_->blackVolatility()->blackVariance(
                                               arguments_.exercise->lastDate(),
                                               payoff->strike());
-        const unsigned int spotDays = spotDays_.get_value_or(0);
-        const Calendar spotCalendar = spotCalendar_.get_value_or(NullCalendar());
+        const unsigned int spotDays = spotDays_.value_or(0);
+        const Calendar spotCalendar = spotCalendar_.value_or(NullCalendar());
         Date expirySpotDate = spotDays > 0 ? spotCalendar.advance(arguments_.exercise->lastDate(), spotDays * Days)
                                            : arguments_.exercise->lastDate();
 
@@ -73,10 +73,10 @@ namespace QuantLib {
 
         const Date spotDate = spotDays > 0 ? spotCalendar.advance(refDate, spotDays * Days) : refDate;
         DiscountFactor dividendDiscountSpotDate = spotDate <= process_->dividendYield()->referenceDate()
-                                                      ? 1.0
+                                                      ? Real(1.0)
                                                       : process_->dividendYield()->discount(spotDate);
         DiscountFactor riskFreeDiscountSpotDate =
-            spotDate <= process_->riskFreeRate()->referenceDate() ? 1.0 : process_->riskFreeRate()->discount(spotDate);
+            spotDate <= process_->riskFreeRate()->referenceDate() ? Real(1.0) : process_->riskFreeRate()->discount(spotDate);
 
         Real spot = process_->stateVariable()->value();
         // In case spot is not today, compute underlying price as today

@@ -30,46 +30,46 @@
 namespace QuantLib {
 
 namespace {
-Real linearExtrapolation(const double t, const std::array<double, 2>& times, const std::array<double, 2>& variances);
+Real linearExtrapolation(const Real t, const std::array<Real, 2>& times, const std::array<Real, 2>& variances);
 
-inline Real linearExtrapolation(const double t, const std::array<double, 2>& times,
-                                const std::array<double, 2>& variances) {
+inline Real linearExtrapolation(const Real t, const std::array<Real, 2>& times,
+                                const std::array<Real, 2>& variances) {
     QL_REQUIRE(t > times[1], "t must be greater than times[1]");
     QL_REQUIRE(times[1] > times[0], "times must be sorted");
     QL_REQUIRE(variances[1] >= variances[0], "variances must be non-decreasing");
-    std::array<double, 2> vols;
-    vols[0] = close_enough(times[0], 0.0) ? 0.0 : std::sqrt(variances[0] / times[0]);
-    vols[1] = close_enough(times[1], 0.0) ? 0.0 : std::sqrt(variances[1] / times[1]);
+    std::array<Real, 2> vols;
+    vols[0] = close_enough(times[0], Real(0.0)) ? Real(0.0) : std::sqrt(variances[0] / times[0]);
+    vols[1] = close_enough(times[1], Real(0.0)) ? Real(0.0) : std::sqrt(variances[1] / times[1]);
     LinearInterpolation interpolation(times.begin(), times.end(), vols.begin());
-    return std::max(interpolation(t, true), 0.0);
+    return std::max(interpolation(t, true), Real(0.0));
 }
 } // namespace
 
 
 
 //! Extrapolate black variance using flat vol extrapolation in time direction
-Real timeExtrapolatationBlackVarianceFlat(const Time t, const std::vector<double>& times,
+Real timeExtrapolatationBlackVarianceFlat(const Time t, const std::vector<Real>& times,
     const Interpolation& varianceCurve);
 
 //! Extrapolate black variance using flat vol extrapolation in time direction
 template <typename F>
-Real timeExtrapolatationBlackVarianceFlat(const Time t, const Real strike, const std::vector<double>& times,
+Real timeExtrapolatationBlackVarianceFlat(const Time t, const Real strike, const std::vector<Real>& times,
                                           const F& varianceSurface) {
-    return std::max(varianceSurface(times.back(), strike, true), 0.0) / times.back() * t;
+    return std::max(varianceSurface(times.back(), strike, true), Real(0.0)) / times.back() * t;
 }
 
 
 //! Extrapolate black variance in vol space and time direction using interpolation
 //! Takes black variances convert them to volatilities and then linearly extrapolates
 //! the volatilities in time direction
-Real timeExtrapolatationBlackVarianceInVolatility(const Time t, const std::vector<double>& times,
+Real timeExtrapolatationBlackVarianceInVolatility(const Time t, const std::vector<Real>& times,
     const Interpolation& varianceCurve);
 
 //! Extrapolate black variance in vol space and time direction using interpolation
 //! Takes black variances convert them to volatilities and then linearly extrapolates
 //! the volatilities in time direction
 template <typename F>
-Real timeExtrapolatationBlackVarianceInVolatility(const Time t, const Real strike, const std::vector<double>& times,
+Real timeExtrapolatationBlackVarianceInVolatility(const Time t, const Real strike, const std::vector<Real>& times,
                                                   const F& varianceSurface) {
     Size ind1 = times.size() - 2;
     Size ind2 = times.size() - 1;
@@ -81,12 +81,12 @@ Real timeExtrapolatationBlackVarianceInVolatility(const Time t, const Real strik
     return v * v * t;
 }
 
-inline Real timeExtrapolatationBlackVarianceFlat(const Time t, const std::vector<double>& times,
+inline Real timeExtrapolatationBlackVarianceFlat(const Time t, const std::vector<Real>& times,
                                                  const Interpolation& varianceCurve) {
-    return std::max(varianceCurve(times.back(), true), 0.0) / times.back() * t;
+    return std::max(varianceCurve(times.back(), true), Real(0.0)) / times.back() * t;
 }
 
-inline Real timeExtrapolatationBlackVarianceInVolatility(const Time t, const std::vector<double>& times,
+inline Real timeExtrapolatationBlackVarianceInVolatility(const Time t, const std::vector<Real>& times,
                                                          const Interpolation& varianceCurve) {
     Size ind1 = times.size() - 2;
     Size ind2 = times.size() - 1;
