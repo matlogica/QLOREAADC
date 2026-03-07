@@ -95,7 +95,7 @@ namespace QuantLib {
             return 0.0;
 
         Real p1 = sum - loss_[i];
-        Real p2 = sum >= p ? sum : 1.0;
+        Real p2 = sum >= p ? sum : Real(1.0);
         Real l1 = (i - 1) * unit_;
         Real l2 = i * unit_;
 

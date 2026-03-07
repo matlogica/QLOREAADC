@@ -25,6 +25,74 @@
 #ifndef quantlib_types_hpp
 #define quantlib_types_hpp
 
+#include <cstdint>
+
+#define AADCBOOST_CHECK_SMALL(x,y) {x; y;}
+#define AADCBOOST_CHECK_CLOSE(x,y,tol) {x;y;tol;}
+
+#define AADCBOOST_TEST1(x) {x; }
+#define AADCBOOST_TEST2(x, msg) { x; }
+
+
+#ifdef AADC_QL
+#include <aadc/idouble.h>
+#include <aadc/aadc_std_type_traits.h>
+#include <aadc/ibool.h>
+#include <aadc/icomplex.h>
+#include <aadc/aadc_std_vector.h>
+#include <numeric>
+
+typedef idouble Real; // define it globally
+typedef ibool QLBool; // define it globally
+
+namespace aadcstd {
+  template<typename _InputIterator1, typename _InputIterator2>
+    inline Real
+    inner_product(_InputIterator1 __first1, _InputIterator1 __last1,
+                  _InputIterator2 __first2, double __init)
+    {
+      return std ::inner_product(__first1, __last1, __first2, Real(__init));
+    }
+  template<typename _InputIterator1, typename _InputIterator2, typename T>
+    inline T
+    inner_product(_InputIterator1 __first1, _InputIterator1 __last1,
+                  _InputIterator2 __first2, T __init)
+    {
+      return std ::inner_product(__first1, __last1, __first2, __init);
+    }
+
+
+  template<typename _InputIterator>
+    inline Real
+    accumulate(_InputIterator __first, _InputIterator __last, double __init)
+    {
+      return std::accumulate(__first, __last, Real(__init));
+    }
+  template<typename _InputIterator>
+    inline Real
+    accumulate(_InputIterator __first, _InputIterator __last, Real __init)
+    {
+      return std::accumulate(__first, __last, __init);
+    }
+  template<typename _InputIterator, class Op>
+    inline Real
+    accumulate(_InputIterator __first, _InputIterator __last, double __init, Op op)
+    {
+      return std::accumulate(__first, __last, Real(__init), op);
+    }
+  template<typename _InputIterator, class Op>
+    inline Real
+    accumulate(_InputIterator __first, _InputIterator __last, Real __init, Op op)
+    {
+      return std::accumulate(__first, __last, __init, op);
+    }
+}
+
+#else
+#include <aadc/aadc_passive.h>
+typedef double Real;
+#endif
+
 #include <ql/qldefines.hpp>
 #include <cstddef>
 
@@ -47,7 +115,19 @@ namespace QuantLib {
 
     //! real number
     /*! \ingroup types */
-    typedef QL_REAL Real;
+#ifdef AADC_QL
+    typedef idouble Real;
+#else
+    typedef double Real;
+#endif
+
+typedef double pReal; // passive Real
+
+#ifdef AADC_QL
+    typedef ibool QLBool;
+#else
+    typedef bool QLBool;
+#endif
 
     //! decimal number
     /*! \ingroup types */
@@ -55,7 +135,7 @@ namespace QuantLib {
 
     //! size of a container
     /*! \ingroup types */
-    typedef std::size_t Size;
+    typedef uint64_t Size;
 
     //! continuous quantity with 1-year units
     /*! \ingroup types */
@@ -82,6 +162,60 @@ namespace QuantLib {
     typedef Real Probability;
 
 }
+#ifdef AADC_QL
+    #include <aadc/aadc_boost.h>
+    #include <aadc/aadc_random.h>
 
+    // used during AADC conversion script
+    inline idouble Real_Disambiguate(const idouble& x) { return x; }
+    inline idouble Real_Disambiguate(const double& x) { return x; }
+
+    double DBG(const char * var, double x) noexcept;
+    inline Real DBG(const char * var, const Real& x) { return DBG(var, x.val); }
+
+    template<class Condition>
+    inline bool AADC_QL_REQUIRE_HELPER(const Condition& c) {
+      return bool(c);
+    }
+    template<>
+    inline bool AADC_QL_REQUIRE_HELPER<ibool>(const ibool& c) {
+      if (!idouble::isRecording()) {
+        return bool(AAD_PASSIVE(c));
+      }
+      if (CAAD_iBoolVarIsRandom(&c.val)) {
+        return true;
+      }
+      return c.val;
+    }
+
+    inline bool AAD_isRecording() {
+      return idouble::isRecording();
+    }
+
+#else
+    #define aadcboost boost
+    #define AAD_PASSIVE(x) (x)
+    #define AAD_PASSIVE_PTR(x) (x)
+
+    typedef Real Real_Disambiguate; // used during AADC conversion script
+
+    template<class Condition>
+    inline bool AADC_QL_REQUIRE_HELPER(const Condition& c) {
+      return bool(c);
+    }
+
+    inline bool AAD_isRecording() {
+      return false;
+    }
+
+    typedef bool ibool;
+
+    template<class T>
+    inline T iIf(bool condition, const T& trueVal, const T& falseVal) {
+        return condition ? trueVal : falseVal;
+    }
 
 #endif
+
+
+#endif // quantlib_types_hpp

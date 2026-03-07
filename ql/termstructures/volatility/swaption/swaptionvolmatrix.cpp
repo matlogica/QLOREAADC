@@ -133,7 +133,7 @@ namespace QuantLib {
             for (Size j=0; j<vols.columns(); ++j) {
                 volHandles_[i][j] = Handle<Quote>(ext::shared_ptr<Quote>(new
                     SimpleQuote(vols[i][j])));
-                shiftValues_[i][j] = shifts.rows() > 0 ? shifts[i][j] : 0.0;
+                shiftValues_[i][j] = shifts.rows() > 0 ? shifts[i][j] : Real(0.0) ;
             }
         }
         if (flatExtrapolation) {
@@ -182,7 +182,7 @@ namespace QuantLib {
             for (Size j=0; j<vols.columns(); ++j) {
                 volHandles_[i][j] = Handle<Quote>(ext::shared_ptr<Quote>(new
                     SimpleQuote(vols[i][j])));
-                shiftValues_[i][j] = shifts.rows() > 0 ? shifts[i][j] : 0.0;
+                shiftValues_[i][j] = shifts.rows() > 0 ? shifts[i][j] : Real(0.0) ;
             }
         }
         if (flatExtrapolation) {
@@ -231,7 +231,7 @@ namespace QuantLib {
             for (Size j=0; j<vols.columns(); ++j) {
                 volHandles_[i][j] = Handle<Quote>(ext::shared_ptr<Quote>(new
                     SimpleQuote(vols[i][j])));
-                shiftValues_[i][j] = shifts.rows() > 0 ? shifts[i][j] : 0.0;
+                shiftValues_[i][j] = shifts.rows() > 0 ? shifts[i][j] : Real(0.0) ;
             }
         }
         if (flatExtrapolation) {

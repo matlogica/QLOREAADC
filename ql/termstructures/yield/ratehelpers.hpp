@@ -558,7 +558,7 @@ namespace QuantLib {
     // inline
 
     inline Spread SwapRateHelper::spread() const {
-        return spread_.empty() ? 0.0 : spread_->value();
+        return spread_.empty() ? Real(0.0) : spread_->value();
     }
 
     // NOLINTNEXTLINE(cppcoreguidelines-noexcept-swap,performance-noexcept-swap)

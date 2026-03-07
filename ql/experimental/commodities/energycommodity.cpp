@@ -51,7 +51,7 @@ namespace QuantLib {
                 << dailyPosition.quantityAmount << std::setw(14) << std::right << std::fixed
                 << std::setprecision(2) << dailyPosition.riskDelta << std::setw(10) << std::right
                 << std::fixed << std::setprecision(2)
-                << (dailyPosition.unrealized ? dailyPosition.quantityAmount : 0) << std::endl;
+                << (dailyPosition.unrealized ? dailyPosition.quantityAmount : Real(0)) << std::endl;
         }
 
         return out;

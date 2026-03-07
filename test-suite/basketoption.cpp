@@ -2304,7 +2304,7 @@ BOOST_AUTO_TEST_CASE(testSpreadAndBasketBenchmarks) {
                 else
                     for (Size i=0; i < n; ++i)
                         for (Size j=0; j < n; ++j)
-                            rho[i][j] = (i == j) ? 1.0 : cor[0][0];
+                            rho[i][j] = (i == j) ? Real(1.0) : cor[0][0];
 
                 for (Real t: b.maturities) {
                     const Date maturityDate = yearFractionToDate(dc, today, t);

@@ -55,7 +55,7 @@ namespace QuantLib {
                     // to have result[i][i]==0.0
                     // In this case sum happens to be zero as well
                     result[j][i] = close_enough(result[i][i], 0.0)
-                                       ? 0.0
+                                       ? Real(0.0)
                                        : Real(sum / result[i][i]);
                 }
             }

@@ -86,7 +86,7 @@ namespace QuantLib {
 
         const Real accruedAverage = (pastFixings != 0)
             ? Real(runningAccumulator / (pastFixings + futureFixings))
-            : 0.0;
+            : Real(0.0);
 
         const Real strike = payoff->strike() - accruedAverage;
         QL_REQUIRE(strike >= 0.0, "effective strike should to be positive");

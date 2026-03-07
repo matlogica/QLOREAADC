@@ -126,7 +126,7 @@ namespace QuantLib {
         for (col=0; col<size; col++) {
             // check for round-off errors
             diagonal_[col] =
-                (std::fabs(temp[col].first/maxEv)<1e-16 ? 0.0 :
+                (std::fabs(temp[col].first/maxEv)<1e-16 ? Real(0.0) :
                                                           temp[col].first);
             Real sign = 1.0;
             if (temp[col].second[0]<0.0)

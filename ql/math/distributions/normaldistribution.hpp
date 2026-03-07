@@ -276,7 +276,7 @@ namespace QuantLib {
         Real deltax = x-average_;
         Real exponent = -(deltax*deltax)/denominator_;
         // debian alpha had some strange problem in the very-low range
-        return exponent <= -690.0 ? 0.0 :  // exp(x) < 1.0e-300 anyway
+        return exponent <= -690.0 ? Real(0.0) :  // exp(x) < 1.0e-300 anyway
             Real(normalizationFactor_*std::exp(exponent));
     }
 

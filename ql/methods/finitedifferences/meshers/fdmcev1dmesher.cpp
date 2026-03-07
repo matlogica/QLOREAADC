@@ -45,7 +45,7 @@ namespace QuantLib {
         const Real massAtZero = rndCalculator.massAtZero(maturity);
 
         const Real lowerBound = (massAtZero > eps)
-            ? ((beta < 0)? QL_EPSILON : 0.0)
+            ? ((beta < 0)? Real(QL_EPSILON) : Real(0.0) )
             : Real(rndCalculator.invcdf(eps, maturity)/scaleFactor);
 
 

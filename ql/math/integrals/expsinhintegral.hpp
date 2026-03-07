@@ -41,42 +41,45 @@ namespace QuantLib {
     class ExpSinhIntegral : public Integrator {
       public:
         explicit ExpSinhIntegral(
-            Real relTolerance = std::sqrt(std::numeric_limits<Real>::epsilon()),
+            Real relTolerance = std::sqrt(std::numeric_limits<double>::epsilon()),
             Size maxRefinements = 9)
       : Integrator(QL_MAX_REAL, Null<Size>()),
-        relTolerance_(relTolerance),
+        relTolerance_(AAD_PASSIVE(relTolerance)),
         exp_sinh_(maxRefinements) {}
 
         // For half-infinite interval [0, \inf), the exp-sinh quadrature is provided by
         Real integrate(const std::function<Real(Real)>& f) const {
             setNumberOfEvaluations(0);
-            Real error;
-            Real value = exp_sinh_.integrate(
-               [this, &f](Real x) -> Real { increaseNumberOfEvaluations(1); return f(x); },
+            double error;
+            double value = exp_sinh_.integrate(
+               [this, &f](double x) -> double {
+                   increaseNumberOfEvaluations(1);
+                   return AAD_PASSIVE(f(Real(x)));
+               },
                relTolerance_, &error);
-            setAbsoluteError(error);
+            setAbsoluteError(Real(error));
 
-            return value;
+            return Real(value);
         }
 
       protected:
         Real integrate(const std::function<Real(Real)>& f, Real a, Real b)
         const override {
-            Real error;
-            Real value = exp_sinh_.integrate(
-                [this, &f](Real x) -> Real {
+            double error;
+            double value = exp_sinh_.integrate(
+                [this, &f](double x) -> double {
                     increaseNumberOfEvaluations(1);
-                    return f(x);
+                    return AAD_PASSIVE(f(Real(x)));
                 },
-                a, b, relTolerance_, &error);
-            setAbsoluteError(error);
+                AAD_PASSIVE(a), AAD_PASSIVE(b), relTolerance_, &error);
+            setAbsoluteError(Real(error));
 
-            return value;
+            return Real(value);
         }
 
       private:
-        const Real relTolerance_;
-        mutable boost::math::quadrature::exp_sinh<Real> exp_sinh_;
+        const double relTolerance_;
+        mutable boost::math::quadrature::exp_sinh<double> exp_sinh_;
     };
 }
 

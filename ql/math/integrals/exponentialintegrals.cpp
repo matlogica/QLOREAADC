@@ -26,7 +26,6 @@
 #include <ql/math/comparison.hpp>
 #include <ql/math/integrals/exponentialintegrals.hpp>
 
-#include <boost/math/special_functions/sign.hpp>
 #include <cmath>
 
 namespace QuantLib {
@@ -137,7 +136,7 @@ namespace QuantLib {
 
             const Real z_asym = 2.0 - 1.035*std::log(MAX_ERROR);
 
-            using boost::math::sign;
+            using aadc::sign;
             const Real abs_z = std::abs(z);
 
             const auto match = [=](

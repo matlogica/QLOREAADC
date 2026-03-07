@@ -215,7 +215,7 @@ namespace QuantLib {
             const Real npv0 = intrinsic(0.0);
             const Real npvT = intrinsic(T);
             const Real extremT
-                = close_enough(r, q)? QL_MAX_REAL : Real(std::log(r*K/(q*S))/(r-q));
+                = close_enough(r, q)? Real(QL_MAX_REAL) : Real(std::log(r*K/(q*S))/(r-q));
 
             if (extremT > 0.0 && extremT < T)
                 return std::max(npv0, std::max(npvT, intrinsic(extremT)));

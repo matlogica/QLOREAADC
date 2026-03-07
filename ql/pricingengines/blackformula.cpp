@@ -33,8 +33,6 @@
 #include <ql/math/distributions/normaldistribution.hpp>
 #include <boost/math/distributions/normal.hpp>
 #include <boost/math/special_functions/fpclassify.hpp>
-#include <boost/math/special_functions/atanh.hpp>
-#include <boost/math/special_functions/sign.hpp>
 
 namespace {
     void checkParameters(QuantLib::Real strike,
@@ -80,7 +78,7 @@ namespace QuantLib {
         // since displacement is non-negative strike==0 iff displacement==0
         // so returning forward*discount is OK
         if (strike==0.0)
-            return (optionType==Option::Call ? Real(forward*discount) : 0.0);
+            return (optionType==Option::Call ? Real(forward*discount) : Real(0.0) );
 
         Real d1 = std::log(forward/strike)/stdDev + 0.5*stdDev;
         Real d2 = d1 - stdDev;
@@ -122,13 +120,13 @@ namespace QuantLib {
         auto sign = Integer(optionType);
 
         if (stdDev == 0.0)
-            return sign * std::max(1.0 * boost::math::sign((forward - strike) * sign), 0.0) * discount;
+            return sign * std::max(Real(1.0) * aadc::sign((forward - strike) * sign), Real(0.0)) * discount;
 
         forward = forward + displacement;
         strike = strike + displacement;
 
         if (strike == 0.0)
-            return (optionType == Option::Call ? discount : 0.0);
+            return (optionType == Option::Call ? discount : Real(0.0) );
 
         Real d1 = std::log(forward/strike)/stdDev + 0.5*stdDev;
         CumulativeNormalDistribution phi;
@@ -261,7 +259,7 @@ namespace QuantLib {
 
     namespace {
         Real Af(Real x) {
-            return 0.5*(1.0+boost::math::sign(x)
+            return 0.5*(1.0+aadc::sign(x)
                 *std::sqrt(1.0-std::exp(-M_2_PI*x*x)));
         }
     }
@@ -744,7 +742,7 @@ namespace QuantLib {
                    "discount (" << discount << ") must be positive");
         auto sign = Integer(optionType);
         if (stdDev == 0.0)
-            return sign * std::max(1.0 * boost::math::sign((forward - strike) * sign), 0.0) * discount;
+            return sign * std::max(Real(1.0) * aadc::sign((forward - strike) * sign), Real(0.0)) * discount;
         Real d = (forward - strike) * sign, h = d / stdDev;
         CumulativeNormalDistribution phi;
         return sign * phi(h) * discount;
@@ -825,7 +823,7 @@ namespace QuantLib {
         nu = std::max(-1.0 + QL_EPSILON, std::min(nu,1.0 - QL_EPSILON));
 
         // nu / arctanh(nu) -> 1 as nu -> 0
-        Real eta = (std::fabs(nu) < SQRT_QL_EPSILON) ? 1.0 : Real(nu / boost::math::atanh(nu));
+        Real eta = (std::fabs(nu) < SQRT_QL_EPSILON) ? Real(1.0) : Real(nu / std::atanh(nu));
 
         Real heta = h(eta);
 
@@ -836,14 +834,14 @@ namespace QuantLib {
 
     namespace {
 
-        boost::math::normal_distribution<Real> normal_dist;
+        aadcboost::math::normal_distribution<Real> normal_dist;
 
         Real phi(const Real x) {
-            return boost::math::pdf(normal_dist, x);
+            return aadcboost::math::pdf(normal_dist, x);
         }
 
         Real Phi(const Real x) {
-            return boost::math::cdf(normal_dist, x);
+            return aadcboost::math::cdf(normal_dist, x);
         }
 
         Real PhiTilde(const Real x) {

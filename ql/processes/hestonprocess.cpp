@@ -68,9 +68,9 @@ namespace QuantLib {
     }
 
     Array HestonProcess::drift(Time t, const Array& x) const {
-        const Real vol = (x[1] > 0.0) ? std::sqrt(x[1])
+        const Real vol = (x[1] > 0.0) ? Real(std::sqrt(x[1]))
                          : (discretization_ == Reflection) ? Real(- std::sqrt(-x[1]))
-                         : 0.0;
+                         : Real(0.0);
 
         return {
             riskFreeRate_->forwardRate(t, t, Continuous).rate()
@@ -89,9 +89,9 @@ namespace QuantLib {
            | rho   sqrt(1-rho^2) |
         */
         Matrix tmp(2,2);
-        const Real vol = (x[1] > 0.0) ? std::sqrt(x[1])
+        const Real vol = (x[1] > 0.0) ? Real(std::sqrt(x[1]))
                          : (discretization_ == Reflection) ? Real(-std::sqrt(-x[1]))
-                         : 1e-8; // set vol to (almost) zero but still
+                         : Real(1e-8); // set vol to (almost) zero but still
                                  // expose some correlation information
         const Real sigma2 = sigma_ * vol;
         const Real sqrhov = std::sqrt(1.0 - rho_*rho_);
@@ -385,8 +385,8 @@ namespace QuantLib {
          return SegmentIntegral(100)(
                [&](Real xi){ return int_ph(*this, a, x, xi, v0_, v, t); },
                QL_EPSILON, upper)
-               * boost::math::pdf(
-                     boost::math::non_central_chi_squared_distribution<Real>(
+               * aadcboost::math::pdf(
+                     aadcboost::math::non_central_chi_squared_distribution<Real>(
                          4*theta_*kappa_/(sigma_*sigma_),
                          4*kappa_*std::exp(-kappa_*t)
                          /((sigma_*sigma_)*(1-std::exp(-kappa_*t)))*v0_),

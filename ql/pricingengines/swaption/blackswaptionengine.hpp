@@ -315,7 +315,7 @@ namespace QuantLib {
 
         Real displacement =
             vol_->volatilityType() == ShiftedLognormal ?
-            vol_->shift(exerciseDate, swapLength) : 0.0;
+            vol_->shift(exerciseDate, swapLength) : Real(0.0);
 
         Real stdDev = std::sqrt(variance);
         results_.additionalResults["stdDev"] = stdDev;

@@ -256,7 +256,7 @@ Real D0Interpolator::operator()() const {
     int nuInd = std::upper_bound(nuG_.begin(), nuG_.end(), nu_) - nuG_.begin();
     if (nuInd == nuG_.size())
         --nuInd; // nu at upper bound
-    Real tmpNuG = nuInd > 0 ? nuG_[nuInd - 1] : 0.0;
+    Real tmpNuG = nuInd > 0 ? nuG_[nuInd - 1] : Real(0.0);
     Real nuL = (nu_ - tmpNuG) / (nuG_[nuInd] - tmpNuG);
 
     // for beta = 1 we know phi = 0.0
@@ -317,11 +317,11 @@ Real D0Interpolator::operator()() const {
 Real D0Interpolator::phi(const Real d0) const {
     if (d0 < 1e-14)
         return detail::NoArbSabrModel::phiByTau_cutoff * expiryTime_;
-    return boost::math::gamma_q_inv(gamma_, d0) * expiryTime_;
+    return aadcboost::math::gamma_q_inv(gamma_, d0) * expiryTime_;
 }
 
 Real D0Interpolator::d0(const Real phi) const {
-    return boost::math::gamma_q(gamma_, std::max(0.0, phi / expiryTime_));
+    return aadcboost::math::gamma_q(gamma_, std::max(0.0, phi / expiryTime_));
 }
 
 } // namespace detail

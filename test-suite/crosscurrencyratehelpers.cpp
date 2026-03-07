@@ -183,8 +183,8 @@ struct CommonVars {
         const Real baseCcyLegNotional = 1.0;
         Real quoteCcyLegNotional = baseCcyLegNotional * fxSpot;
 
-        Spread baseCcyLegBasis = isBasisOnFxBaseCurrencyLeg ? Real(q.basis * basisPoint) : 0.0;
-        Spread quoteCcyLegBasis = isBasisOnFxBaseCurrencyLeg ? 0.0 : Real(q.basis * basisPoint);
+        Spread baseCcyLegBasis = isBasisOnFxBaseCurrencyLeg ? Real(q.basis * basisPoint) : Real(0.0);
+        Spread quoteCcyLegBasis = isBasisOnFxBaseCurrencyLeg ? Real(0.0) : Real(q.basis * basisPoint);
 
         std::vector<ext::shared_ptr<Swap> > legs;
         bool payer = true;
