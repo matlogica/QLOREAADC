@@ -16,15 +16,16 @@
  under the terms of the QuantLib license.  You should have received a
  copy of the license along with this program; if not, please email
  <quantlib-dev@lists.sf.net>. The license is also available online at
- <http://quantlib.org/license.shtml>.
+ <https://www.quantlib.org/license.shtml>.
 
  This program is distributed in the hope that it will be useful, but WITHOUT
  ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
  FOR A PARTICULAR PURPOSE.  See the license for more details.
 */
 
-#include <ql/cashflows/iborcoupon.hpp>
 #include <ql/cashflows/cashflows.hpp>
+#include <ql/cashflows/couponpricer.hpp>
+#include <ql/cashflows/iborcoupon.hpp>
 #include <ql/currency.hpp>
 #include <ql/indexes/swapindex.hpp>
 #include <ql/instruments/makevanillaswap.hpp>
@@ -67,46 +68,42 @@ namespace QuantLib {
 
     } // namespace
 
-    FuturesRateHelper::FuturesRateHelper(const Handle<Quote>& price,
+    FuturesRateHelper::FuturesRateHelper(const std::variant<Real, Handle<Quote>>& price,
                                          const Date& iborStartDate,
                                          Natural lengthInMonths,
                                          const Calendar& calendar,
                                          BusinessDayConvention convention,
                                          bool endOfMonth,
                                          const DayCounter& dayCounter,
-                                         Handle<Quote> convAdj,
-                                         Futures::Type type)
-    : RateHelper(price), convAdj_(std::move(convAdj)) {
+                                         const std::variant<Real, Handle<Quote>>& convAdj,
+                                         Futures::Type type,
+                                         Pillar::Choice pillarChoice,
+                                         const Date& customPillarDate)
+    : RateHelper(price), convAdj_(handleFromVariant(convAdj)), pillarChoice_(pillarChoice) {
         CheckDate(iborStartDate, type);
 
         earliestDate_ = iborStartDate;
         maturityDate_ =
             calendar.advance(iborStartDate, lengthInMonths * Months, convention, endOfMonth);
         yearFraction_ = DetermineYearFraction(earliestDate_, maturityDate_, dayCounter);
-        pillarDate_ = latestDate_ = latestRelevantDate_ = maturityDate_;
+        latestRelevantDate_ = maturityDate_;
+        pillarDate_ = customPillarDate;
+
+        dayCounter_ = dayCounter;
 
         registerWith(convAdj_);
+        setPillarDate();
     }
 
-    FuturesRateHelper::FuturesRateHelper(Real price,
-                                         const Date& iborStartDate,
-                                         Natural lengthInMonths,
-                                         const Calendar& calendar,
-                                         BusinessDayConvention convention,
-                                         bool endOfMonth,
-                                         const DayCounter& dayCounter,
-                                         Rate convAdj,
-                                         Futures::Type type)
-    : FuturesRateHelper(makeQuoteHandle(price), iborStartDate, lengthInMonths, calendar,
-                        convention, endOfMonth, dayCounter, makeQuoteHandle(convAdj), type) {}
-
-    FuturesRateHelper::FuturesRateHelper(const Handle<Quote>& price,
+    FuturesRateHelper::FuturesRateHelper(const std::variant<Real, Handle<Quote>>& price,
                                          const Date& iborStartDate,
                                          const Date& iborEndDate,
                                          const DayCounter& dayCounter,
-                                         Handle<Quote> convAdj,
-                                         Futures::Type type)
-    : RateHelper(price), convAdj_(std::move(convAdj)) {
+                                         const std::variant<Real, Handle<Quote>>& convAdj,
+                                         Futures::Type type,
+                                         Pillar::Choice pillarChoice,
+                                         const Date& customPillarDate)
+    : RateHelper(price), convAdj_(handleFromVariant(convAdj)), pillarChoice_(pillarChoice) {
         CheckDate(iborStartDate, type);
 
         const auto determineMaturityDate =
@@ -143,26 +140,23 @@ namespace QuantLib {
         }
         earliestDate_ = iborStartDate;
         yearFraction_ = DetermineYearFraction(earliestDate_, maturityDate_, dayCounter);
-        pillarDate_ = latestDate_ = latestRelevantDate_ = maturityDate_;
+        latestRelevantDate_ = maturityDate_;
+        pillarDate_ = customPillarDate;
+
+        dayCounter_ = dayCounter;
 
         registerWith(convAdj_);
+        setPillarDate();
     }
 
-    FuturesRateHelper::FuturesRateHelper(Real price,
-                                         const Date& iborStartDate,
-                                         const Date& iborEndDate,
-                                         const DayCounter& dayCounter,
-                                         Rate convAdj,
-                                         Futures::Type type)
-    : FuturesRateHelper(makeQuoteHandle(price), iborStartDate, iborEndDate, dayCounter,
-                        makeQuoteHandle(convAdj), type) {}
-
-    FuturesRateHelper::FuturesRateHelper(const Handle<Quote>& price,
+    FuturesRateHelper::FuturesRateHelper(const std::variant<Real, Handle<Quote>>& price,
                                          const Date& iborStartDate,
                                          const ext::shared_ptr<IborIndex>& index,
-                                         Handle<Quote> convAdj,
-                                         Futures::Type type)
-    : RateHelper(price), convAdj_(std::move(convAdj)) {
+                                         const std::variant<Real, Handle<Quote>>& convAdj,
+                                         Futures::Type type,
+                                         Pillar::Choice pillarChoice,
+                                         const Date& customPillarDate)
+    : RateHelper(price), convAdj_(handleFromVariant(convAdj)), pillarChoice_(pillarChoice) {
         CheckDate(iborStartDate, type);
 
         earliestDate_ = iborStartDate;
@@ -170,17 +164,42 @@ namespace QuantLib {
         maturityDate_ =
             cal.advance(iborStartDate, index->tenor(), index->businessDayConvention());
         yearFraction_ = DetermineYearFraction(earliestDate_, maturityDate_, index->dayCounter());
-        pillarDate_ = latestDate_ = latestRelevantDate_ = maturityDate_;
+        latestRelevantDate_ = maturityDate_;
+        pillarDate_ = customPillarDate;
+
+        dayCounter_ = index->dayCounter();
 
         registerWith(convAdj_);
+        setPillarDate();
     }
 
-    FuturesRateHelper::FuturesRateHelper(Real price,
-                                         const Date& iborStartDate,
-                                         const ext::shared_ptr<IborIndex>& index,
-                                         Rate convAdj,
-                                         Futures::Type type)
-    : FuturesRateHelper(makeQuoteHandle(price), iborStartDate, index, makeQuoteHandle(convAdj), type) {}
+    void FuturesRateHelper::setPillarDate() {
+        switch (pillarChoice_) {
+          case Pillar::MaturityDate:
+            pillarDate_ = maturityDate_;
+            break;
+          case Pillar::LastRelevantDate:
+            pillarDate_ = latestRelevantDate_;
+            break;
+          case Pillar::StartDate:
+            pillarDate_ = earliestDate_;
+            break;
+          case Pillar::CustomDate:
+            // pillarDate_ already assigned at construction time
+            QL_REQUIRE(pillarDate_ >= earliestDate_,
+                "pillar date (" << pillarDate_ << ") must be later "
+                "than or equal to the instrument's earliest date (" <<
+                earliestDate_ << ")");
+            QL_REQUIRE(pillarDate_ <= latestRelevantDate_,
+                "pillar date (" << pillarDate_ << ") must be before "
+                "or equal to the instrument's latest relevant date (" <<
+                latestRelevantDate_ << ")");
+            break;
+          default:
+            QL_FAIL("unknown Pillar::Choice(" << Integer(pillarChoice_) << ")");
+        }
+        latestDate_ = pillarDate_; // backward compatibility
+    }
 
     Real FuturesRateHelper::impliedQuote() const {
         QL_REQUIRE(termStructure_ != nullptr, "term structure not set");
@@ -205,47 +224,42 @@ namespace QuantLib {
             RateHelper::accept(v);
     }
 
-    DepositRateHelper::DepositRateHelper(const Handle<Quote>& rate,
+    DepositRateHelper::DepositRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                                          const Period& tenor,
                                          Natural fixingDays,
                                          const Calendar& calendar,
                                          BusinessDayConvention convention,
                                          bool endOfMonth,
-                                         const DayCounter& dayCounter)
-    : RelativeDateRateHelper(rate) {
+                                         const DayCounter& dayCounter,
+                                         Pillar::Choice pillarChoice,
+                                         const Date& customPillarDate)
+    : RelativeDateRateHelper(rate), pillarChoice_(pillarChoice) {
         iborIndex_ = ext::make_shared<IborIndex>("no-fix", // never take fixing into account
                       tenor, fixingDays,
                       Currency(), calendar, convention,
                       endOfMonth, dayCounter, termStructureHandle_);
+        pillarDate_ = customPillarDate;
         DepositRateHelper::initializeDates();
     }
 
-    DepositRateHelper::DepositRateHelper(Rate rate,
-                                         const Period& tenor,
-                                         Natural fixingDays,
-                                         const Calendar& calendar,
-                                         BusinessDayConvention convention,
-                                         bool endOfMonth,
-                                         const DayCounter& dayCounter)
-    : DepositRateHelper(makeQuoteHandle(rate), tenor, fixingDays, calendar, convention,
-                        endOfMonth, dayCounter) {}
-
-    DepositRateHelper::DepositRateHelper(const Handle<Quote>& rate,
-                                         const ext::shared_ptr<IborIndex>& i)
-    : RelativeDateRateHelper(rate) {
+    DepositRateHelper::DepositRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
+                                         const ext::shared_ptr<IborIndex>& i,
+                                         Pillar::Choice pillarChoice,
+                                         const Date& customPillarDate)
+    : RelativeDateRateHelper(rate), pillarChoice_(pillarChoice) {
         iborIndex_ = i->clone(termStructureHandle_);
+        pillarDate_ = customPillarDate;
         DepositRateHelper::initializeDates();
     }
 
-    DepositRateHelper::DepositRateHelper(Rate rate,
-                                         const ext::shared_ptr<IborIndex>& i)
-    : DepositRateHelper(makeQuoteHandle(rate), i) {}
-
-    DepositRateHelper::DepositRateHelper(const Handle<Quote>& rate,
+    DepositRateHelper::DepositRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                                          Date fixingDate,
-                                         const ext::shared_ptr<IborIndex>& i)
-    : RelativeDateRateHelper(rate, false), fixingDate_(fixingDate) {
+                                         const ext::shared_ptr<IborIndex>& i,
+                                         Pillar::Choice pillarChoice,
+                                         const Date& customPillarDate)
+    : RelativeDateRateHelper(rate, false), fixingDate_(fixingDate), pillarChoice_(pillarChoice) {
         iborIndex_ = i->clone(termStructureHandle_);
+        pillarDate_ = customPillarDate;
         DepositRateHelper::initializeDates();
     }
 
@@ -271,15 +285,49 @@ namespace QuantLib {
         if (updateDates_) {
             // if the evaluation date is not a business day
             // then move to the next business day
-            Date referenceDate =
-                iborIndex_->fixingCalendar().adjust(evaluationDate_);
+            Date referenceDate = iborIndex_->fixingCalendar().adjust(evaluationDate_);
             earliestDate_ = iborIndex_->valueDate(referenceDate);
             fixingDate_ = iborIndex_->fixingDate(earliestDate_);
         } else {
             earliestDate_ = iborIndex_->valueDate(fixingDate_);
         }
-        maturityDate_ = iborIndex_->maturityDate(earliestDate_);
-        pillarDate_ = latestDate_ = latestRelevantDate_ = maturityDate_;
+        latestRelevantDate_ = maturityDate_ = iborIndex_->maturityDate(earliestDate_);
+        switch (pillarChoice_) {
+          case Pillar::MaturityDate:
+            pillarDate_ = maturityDate_;
+            break;
+          case Pillar::LastRelevantDate:
+            pillarDate_ = latestRelevantDate_;
+            break;
+          case Pillar::StartDate:
+            pillarDate_ = earliestDate_;
+            break;
+          case Pillar::CustomDate:
+            // pillarDate_ already assigned at construction time
+            QL_REQUIRE(pillarDate_ >= earliestDate_,
+                       "pillar date (" << pillarDate_ << ") must be later "
+                       "than or equal to the instrument's earliest date (" <<
+                       earliestDate_ << ")");
+            QL_REQUIRE(pillarDate_ <= latestRelevantDate_,
+                       "pillar date (" << pillarDate_ << ") must be before "
+                       "or equal to the instrument's latest relevant date (" <<
+                       latestRelevantDate_ << ")");
+            break;
+          default:
+            QL_FAIL("unknown Pillar::Choice(" << Integer(pillarChoice_) << ")");
+        }
+
+        latestDate_ = pillarDate_; // backward compatibility
+    }
+
+    ext::shared_ptr<IborCoupon> DepositRateHelper::iborCoupon() const {
+        auto coupon = ext::make_shared<IborCoupon>(maturityDate_, 1.0, earliestDate_, maturityDate_,
+                                                   iborIndex_->fixingDays(), iborIndex_);
+        coupon->setPricer(ext::make_shared<BlackIborCouponPricer>(
+            Handle<OptionletVolatilityStructure>(),
+            BlackIborCouponPricer::TimingAdjustment::Black76,
+            Handle<Quote>(ext::make_shared<SimpleQuote>(1.0)), true));
+        return coupon;
     }
 
     void DepositRateHelper::accept(AcyclicVisitor& v) {
@@ -291,7 +339,7 @@ namespace QuantLib {
     }
 
 
-    FraRateHelper::FraRateHelper(const Handle<Quote>& rate,
+    FraRateHelper::FraRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                                  Natural monthsToStart,
                                  Natural monthsToEnd,
                                  Natural fixingDays,
@@ -310,21 +358,7 @@ namespace QuantLib {
                    ")");
     }
 
-    FraRateHelper::FraRateHelper(Rate rate,
-                                 Natural monthsToStart,
-                                 Natural monthsToEnd,
-                                 Natural fixingDays,
-                                 const Calendar& calendar,
-                                 BusinessDayConvention convention,
-                                 bool endOfMonth,
-                                 const DayCounter& dayCounter,
-                                 Pillar::Choice pillarChoice,
-                                 Date customPillarDate,
-                                 bool useIndexedCoupon)
-    : FraRateHelper(makeQuoteHandle(rate), monthsToStart, monthsToEnd, fixingDays, calendar,
-                    convention, endOfMonth, dayCounter, pillarChoice, customPillarDate, useIndexedCoupon) {}
-
-    FraRateHelper::FraRateHelper(const Handle<Quote>& rate,
+    FraRateHelper::FraRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                                  Natural monthsToStart,
                                  const ext::shared_ptr<IborIndex>& i,
                                  Pillar::Choice pillarChoice,
@@ -333,15 +367,7 @@ namespace QuantLib {
     : FraRateHelper(rate, monthsToStart*Months, i, pillarChoice, customPillarDate, useIndexedCoupon)
     {}
 
-    FraRateHelper::FraRateHelper(Rate rate,
-                                 Natural monthsToStart,
-                                 const ext::shared_ptr<IborIndex>& i,
-                                 Pillar::Choice pillarChoice,
-                                 Date customPillarDate,
-                                 bool useIndexedCoupon)
-    : FraRateHelper(makeQuoteHandle(rate), monthsToStart, i, pillarChoice, customPillarDate, useIndexedCoupon) {}
-
-    FraRateHelper::FraRateHelper(const Handle<Quote>& rate,
+    FraRateHelper::FraRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                                  Period periodToStart,
                                  Natural lengthInMonths,
                                  Natural fixingDays,
@@ -365,21 +391,7 @@ namespace QuantLib {
         FraRateHelper::initializeDates();
     }
 
-    FraRateHelper::FraRateHelper(Rate rate,
-                                 Period periodToStart,
-                                 Natural lengthInMonths,
-                                 Natural fixingDays,
-                                 const Calendar& calendar,
-                                 BusinessDayConvention convention,
-                                 bool endOfMonth,
-                                 const DayCounter& dayCounter,
-                                 Pillar::Choice pillarChoice,
-                                 Date customPillarDate,
-                                 bool useIndexedCoupon)
-    : FraRateHelper(makeQuoteHandle(rate), periodToStart, lengthInMonths, fixingDays, calendar,
-                    convention, endOfMonth, dayCounter, pillarChoice, customPillarDate, useIndexedCoupon) {}
-
-    FraRateHelper::FraRateHelper(const Handle<Quote>& rate,
+    FraRateHelper::FraRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                                  Period periodToStart,
                                  const ext::shared_ptr<IborIndex>& i,
                                  Pillar::Choice pillarChoice,
@@ -398,15 +410,7 @@ namespace QuantLib {
         FraRateHelper::initializeDates();
     }
 
-    FraRateHelper::FraRateHelper(Rate rate,
-                                 Period periodToStart,
-                                 const ext::shared_ptr<IborIndex>& i,
-                                 Pillar::Choice pillarChoice,
-                                 Date customPillarDate,
-                                 bool useIndexedCoupon)
-    : FraRateHelper(makeQuoteHandle(rate), periodToStart, i, pillarChoice, customPillarDate, useIndexedCoupon) {}
-
-    FraRateHelper::FraRateHelper(const Handle<Quote>& rate,
+    FraRateHelper::FraRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                                  Natural immOffsetStart,
                                  Natural immOffsetEnd,
                                  const ext::shared_ptr<IborIndex>& i,
@@ -424,17 +428,7 @@ namespace QuantLib {
         FraRateHelper::initializeDates();
     }
 
-    FraRateHelper::FraRateHelper(Rate rate,
-                                 Natural immOffsetStart,
-                                 Natural immOffsetEnd,
-                                 const ext::shared_ptr<IborIndex>& i,
-                                 Pillar::Choice pillarChoice,
-                                 Date customPillarDate,
-                                 bool useIndexedCoupon)
-    : FraRateHelper(makeQuoteHandle(rate), immOffsetStart, immOffsetEnd, i, pillarChoice,
-                    customPillarDate, useIndexedCoupon) {}
-
-    FraRateHelper::FraRateHelper(const Handle<Quote>& rate,
+    FraRateHelper::FraRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                                  Date startDate,
                                  Date endDate,
                                  const ext::shared_ptr<IborIndex>& i,
@@ -526,6 +520,9 @@ namespace QuantLib {
           case Pillar::LastRelevantDate:
             pillarDate_ = latestRelevantDate_;
             break;
+          case Pillar::StartDate:
+            pillarDate_ = earliestDate_;
+            break;
           case Pillar::CustomDate:
             // pillarDate_ already assigned at construction time
             QL_REQUIRE(pillarDate_ >= earliestDate_,
@@ -554,8 +551,17 @@ namespace QuantLib {
             RateHelper::accept(v);
     }
 
+    ext::shared_ptr<IborCoupon> FraRateHelper::iborCoupon() const {
+        auto coupon = ext::make_shared<IborCoupon>(maturityDate_, 1.0, earliestDate_, maturityDate_,
+                                                   iborIndex_->fixingDays(), iborIndex_);
+        coupon->setPricer(ext::make_shared<BlackIborCouponPricer>(
+            Handle<OptionletVolatilityStructure>(),
+            BlackIborCouponPricer::TimingAdjustment::Black76,
+            Handle<Quote>(ext::make_shared<SimpleQuote>(1.0)), useIndexedCoupon_));
+        return coupon;
+    }
 
-    SwapRateHelper::SwapRateHelper(const Handle<Quote>& rate,
+    SwapRateHelper::SwapRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                                    const ext::shared_ptr<SwapIndex>& swapIndex,
                                    Handle<Quote> spread,
                                    const Period& fwdStart,
@@ -570,7 +576,7 @@ namespace QuantLib {
         std::move(discount), Null<Natural>(), pillarChoice, customPillarDate, endOfMonth,
         useIndexedCoupons) {}
 
-    SwapRateHelper::SwapRateHelper(const Handle<Quote>& rate,
+    SwapRateHelper::SwapRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
                                    const Period& tenor,
                                    Calendar calendar,
                                    Frequency fixedFrequency,
@@ -584,13 +590,41 @@ namespace QuantLib {
                                    Pillar::Choice pillarChoice,
                                    Date customPillarDate,
                                    bool endOfMonth,
-                                   const ext::optional<bool>& useIndexedCoupons)
+                                   const ext::optional<bool>& useIndexedCoupons,
+                                   const ext::optional<BusinessDayConvention>& floatConvention)
     : RelativeDateRateHelper(rate), settlementDays_(settlementDays), tenor_(tenor),
       pillarChoice_(pillarChoice), calendar_(std::move(calendar)),
       fixedConvention_(fixedConvention), fixedFrequency_(fixedFrequency),
       fixedDayCount_(std::move(fixedDayCount)), spread_(std::move(spread)), endOfMonth_(endOfMonth),
       fwdStart_(fwdStart), discountHandle_(std::move(discount)),
-      useIndexedCoupons_(useIndexedCoupons) {
+      useIndexedCoupons_(useIndexedCoupons), floatConvention_(floatConvention) {
+        initialize(iborIndex, customPillarDate);
+    }
+
+    SwapRateHelper::SwapRateHelper(const std::variant<Rate, Handle<Quote>>& rate,
+                                   const Date& startDate,
+                                   const Date& endDate,
+                                   Calendar calendar,
+                                   Frequency fixedFrequency,
+                                   BusinessDayConvention fixedConvention,
+                                   DayCounter fixedDayCount,
+                                   const ext::shared_ptr<IborIndex>& iborIndex,
+                                   Handle<Quote> spread,
+                                   Handle<YieldTermStructure> discount,
+                                   Pillar::Choice pillarChoice,
+                                   Date customPillarDate,
+                                   bool endOfMonth,
+                                   const ext::optional<bool>& useIndexedCoupons,
+                                   const ext::optional<BusinessDayConvention>& floatConvention)
+    : RelativeDateRateHelper(rate, false), startDate_(startDate), endDate_(endDate),
+      pillarChoice_(pillarChoice), calendar_(std::move(calendar)),
+      fixedConvention_(fixedConvention), fixedFrequency_(fixedFrequency),
+      fixedDayCount_(std::move(fixedDayCount)), spread_(std::move(spread)), endOfMonth_(endOfMonth),
+      discountHandle_(std::move(discount)), useIndexedCoupons_(useIndexedCoupons),
+      floatConvention_(floatConvention) {
+        QL_REQUIRE(fixedFrequency != Once,
+            "fixedFrequency == Once is not supported when passing explicit "
+            "startDate and endDate");
         initialize(iborIndex, customPillarDate);
     }
 
@@ -611,82 +645,34 @@ namespace QuantLib {
         SwapRateHelper::initializeDates();
     }
 
-    SwapRateHelper::SwapRateHelper(Rate rate,
-                                   const ext::shared_ptr<SwapIndex>& swapIndex,
-                                   Handle<Quote> spread,
-                                   const Period& fwdStart,
-                                   Handle<YieldTermStructure> discount,
-                                   Pillar::Choice pillarChoice,
-                                   Date customPillarDate,
-                                   bool endOfMonth,
-                                   const ext::optional<bool>& useIndexedCoupons)
-    : SwapRateHelper(makeQuoteHandle(rate), swapIndex, std::move(spread), fwdStart,
-                     std::move(discount), pillarChoice, customPillarDate, endOfMonth, useIndexedCoupons) {}
-
-    SwapRateHelper::SwapRateHelper(Rate rate,
-                                   const Period& tenor,
-                                   Calendar calendar,
-                                   Frequency fixedFrequency,
-                                   BusinessDayConvention fixedConvention,
-                                   DayCounter fixedDayCount,
-                                   const ext::shared_ptr<IborIndex>& iborIndex,
-                                   Handle<Quote> spread,
-                                   const Period& fwdStart,
-                                   Handle<YieldTermStructure> discount,
-                                   Natural settlementDays,
-                                   Pillar::Choice pillarChoice,
-                                   Date customPillarDate,
-                                   bool endOfMonth,
-                                   const ext::optional<bool>& useIndexedCoupons)
-    : SwapRateHelper(makeQuoteHandle(rate), tenor, std::move(calendar), fixedFrequency, fixedConvention,
-                     std::move(fixedDayCount), iborIndex, std::move(spread), fwdStart, std::move(discount), settlementDays,
-                     pillarChoice, customPillarDate, endOfMonth, useIndexedCoupons) {}
-
-    SwapRateHelper::SwapRateHelper(const Handle<Quote>& rate,
-                                   const Date& startDate,
-                                   const Date& endDate,
-                                   Calendar calendar,
-                                   Frequency fixedFrequency,
-                                   BusinessDayConvention fixedConvention,
-                                   DayCounter fixedDayCount,
-                                   const ext::shared_ptr<IborIndex>& iborIndex,
-                                   Handle<Quote> spread,
-                                   Handle<YieldTermStructure> discount,
-                                   Pillar::Choice pillarChoice,
-                                   Date customPillarDate,
-                                   bool endOfMonth,
-                                   const ext::optional<bool>& useIndexedCoupons)
-    : RelativeDateRateHelper(rate, false), startDate_(startDate), endDate_(endDate),
-      pillarChoice_(pillarChoice), calendar_(std::move(calendar)),
-      fixedConvention_(fixedConvention), fixedFrequency_(fixedFrequency),
-      fixedDayCount_(std::move(fixedDayCount)), spread_(std::move(spread)), endOfMonth_(endOfMonth),
-      discountHandle_(std::move(discount)), useIndexedCoupons_(useIndexedCoupons) {
-        QL_REQUIRE(fixedFrequency != Once,
-            "fixedFrequency == Once is not supported when passing explicit "
-            "startDate and endDate");
-        initialize(iborIndex, customPillarDate);
-    }
-
     void SwapRateHelper::initializeDates() {
 
         // 1. do not pass the spread here, as it might be a Quote
         //    i.e. it can dynamically change
         // 2. input discount curve Handle might be empty now but it could
         //    be assigned a curve later; use a RelinkableHandle here
-        swap_ = MakeVanillaSwap(tenor_, iborIndex_, 0.0, fwdStart_)
-            .withSettlementDays(settlementDays_)  // resets effectiveDate
-            .withEffectiveDate(startDate_)
-            .withTerminationDate(endDate_)
-            .withDiscountingTermStructure(discountRelinkableHandle_)
-            .withFixedLegDayCount(fixedDayCount_)
-            .withFixedLegTenor(fixedFrequency_ == Once ? tenor_ : Period(fixedFrequency_))
-            .withFixedLegConvention(fixedConvention_)
-            .withFixedLegTerminationDateConvention(fixedConvention_)
-            .withFixedLegCalendar(calendar_)
-            .withFixedLegEndOfMonth(endOfMonth_)
-            .withFloatingLegCalendar(calendar_)
-            .withFloatingLegEndOfMonth(endOfMonth_)
-            .withIndexedCoupons(useIndexedCoupons_);
+        auto tmp =
+            MakeVanillaSwap(tenor_, iborIndex_,
+                            quote().empty() || !quote()->isValid() ? 0.0 : quote()->value(),
+                            fwdStart_)
+                .withSettlementDays(settlementDays_) // resets effectiveDate
+                .withEffectiveDate(startDate_)
+                .withTerminationDate(endDate_)
+                .withDiscountingTermStructure(discountRelinkableHandle_)
+                .withFixedLegDayCount(fixedDayCount_)
+                .withFixedLegTenor(fixedFrequency_ == Once ? tenor_ : Period(fixedFrequency_))
+                .withFixedLegConvention(fixedConvention_)
+                .withFixedLegTerminationDateConvention(fixedConvention_)
+                .withFixedLegCalendar(calendar_)
+                .withFixedLegEndOfMonth(endOfMonth_)
+                .withFloatingLegCalendar(calendar_)
+                .withFloatingLegEndOfMonth(endOfMonth_)
+                .withIndexedCoupons(useIndexedCoupons_);
+        if (floatConvention_) {
+            tmp.withFloatingLegConvention(*floatConvention_)
+               .withFloatingLegTerminationDateConvention(*floatConvention_);
+        }
+        swap_ = tmp;
 
         simplifyNotificationGraph(*swap_, true);
 
@@ -703,6 +689,9 @@ namespace QuantLib {
             break;
           case Pillar::LastRelevantDate:
             pillarDate_ = latestRelevantDate_;
+            break;
+          case Pillar::StartDate:
+            pillarDate_ = earliestDate_;
             break;
           case Pillar::CustomDate:
             // pillarDate_ already assigned at construction time
@@ -773,7 +762,9 @@ namespace QuantLib {
                                          // ibor / ois leg
                                          const ext::shared_ptr<IborIndex>& index,
                                          // external discount
-                                         const Handle<YieldTermStructure>& discountingCurve)
+                                         const Handle<YieldTermStructure>& discountingCurve,
+                                         Pillar::Choice pillarChoice,
+                                         const Date& customPillarDate)
     : RelativeDateRateHelper(indexFraction), tenor_(tenor), bmaSettlementDays_(bmaSettlementDays),
       bmaCalendar_(calendar), bmaPeriod_(bmaPeriod), bmaConvention_(bmaConvention),
       bmaDayCount_(bmaDayCount), bmaIndex_(bmaIndex), bmaPaymentCalendar_(calendar),
@@ -781,7 +772,8 @@ namespace QuantLib {
       indexPaymentPeriod_(bmaPeriod), indexConvention_(index->businessDayConvention()),
       index_(index), indexPaymentCalendar_(index->fixingCalendar()),
       indexPaymentConvention_(Following), indexPaymentLag_(0), overnightLockoutDays_(0),
-      discountingCurve_(discountingCurve) {
+      discountingCurve_(discountingCurve), pillarChoice_(pillarChoice),
+      customPillarDate_(customPillarDate) {
         registerWith(index_);
         registerWith(bmaIndex_);
         BMASwapRateHelper::initializeDates();
@@ -809,7 +801,9 @@ namespace QuantLib {
                                          Natural indexPaymentLag,
                                          Natural overnightLockoutDays,
                                          // external discount
-                                         const Handle<YieldTermStructure>& discountingCurve)
+                                         const Handle<YieldTermStructure>& discountingCurve,
+                                         Pillar::Choice pillarChoice,
+                                         const Date& customPillarDate)
     : RelativeDateRateHelper(indexFraction), tenor_(tenor), bmaSettlementDays_(bmaSettlementDays),
       bmaCalendar_(bmaCalendar), bmaPeriod_(bmaPeriod), bmaConvention_(bmaConvention),
       bmaDayCount_(bmaDayCount), bmaIndex_(bmaIndex), bmaPaymentCalendar_(bmaPaymentCalendar),
@@ -817,7 +811,8 @@ namespace QuantLib {
       indexSettlementDays_(indexSettlementDays), indexPaymentPeriod_(indexPaymentPeriod),
       indexConvention_(indexConvention), index_(index), indexPaymentCalendar_(indexPaymentCalendar),
       indexPaymentConvention_(indexPaymentConvention), indexPaymentLag_(indexPaymentLag),
-      overnightLockoutDays_(overnightLockoutDays), discountingCurve_(discountingCurve) {
+      overnightLockoutDays_(overnightLockoutDays), discountingCurve_(discountingCurve),
+      pillarChoice_(pillarChoice), customPillarDate_(customPillarDate) {
         registerWith(index_);
         registerWith(bmaIndex_);
         BMASwapRateHelper::initializeDates();
@@ -869,25 +864,54 @@ namespace QuantLib {
 
         swap_ = ext::make_shared<BMASwap>(
             Swap::Payer, 100.0, indexSchedule,
-            0.75, // arbitrary
-            0.0, index_, index_->dayCounter(), bmaSchedule, clonedIndex, bmaDayCount_,
-            indexPaymentCalendar_, indexPaymentConvention_, indexPaymentLag_, bmaPaymentCalendar_,
-            bmaPaymentConvention_, bmaPaymentLag_, overnightLockoutDays_, true);
+            quote().empty() || !quote()->isValid() ? 0.75 : quote()->value(), 0.0, index_,
+            index_->dayCounter(), bmaSchedule, clonedIndex, bmaDayCount_, indexPaymentCalendar_,
+            indexPaymentConvention_, indexPaymentLag_, bmaPaymentCalendar_, bmaPaymentConvention_,
+            bmaPaymentLag_, overnightLockoutDays_, true);
 
         swap_->setPricingEngine(QuantLib::ext::make_shared<DiscountingSwapEngine>(
             !discountingCurve_.empty() ? discountingCurve_ : index_->forwardingTermStructure()));
+
+        maturityDate_ = swap_->maturityDate();
 
         Date d = bmaCalendar_.adjust(CashFlows::maturityDate(swap_->bmaLeg()), Following);
         Weekday w = d.weekday();
         Date nextWednesday = (w >= 4) ?
             d + (11 - w) * Days :
             d + (4 - w) * Days;
-        latestDate_ = clonedIndex->valueDate(
-                         clonedIndex->fixingCalendar().adjust(nextWednesday));
+        latestRelevantDate_ =
+            clonedIndex->valueDate(clonedIndex->fixingCalendar().adjust(nextWednesday));
 
         if (auto ibor = ext::dynamic_pointer_cast<IborCoupon>(swap_->indexLeg().back());
             ibor != nullptr)
-            latestDate_ = std::max(latestDate_, ibor->fixingEndDate());
+            latestRelevantDate_ = std::max(latestRelevantDate_, ibor->fixingEndDate());
+
+        switch (pillarChoice_) {
+          case Pillar::MaturityDate:
+            pillarDate_ = maturityDate_;
+            break;
+          case Pillar::LastRelevantDate:
+            pillarDate_ = latestRelevantDate_;
+            break;
+          case Pillar::StartDate:
+            pillarDate_ = earliestDate_;
+            break;
+          case Pillar::CustomDate:
+            pillarDate_ = customPillarDate_;
+            QL_REQUIRE(pillarDate_ >= earliestDate_,
+                "pillar date (" << pillarDate_ << ") must be later "
+                "than or equal to the instrument's earliest date (" <<
+                earliestDate_ << ")");
+            QL_REQUIRE(pillarDate_ <= latestRelevantDate_,
+                "pillar date (" << pillarDate_ << ") must be before "
+                "or equal to the instrument's latest relevant date (" <<
+                latestRelevantDate_ << ")");
+            break;
+          default:
+            QL_FAIL("unknown Pillar::Choice(" << Integer(pillarChoice_) << ")");
+        }
+
+        latestDate_ = pillarDate_; // backward compatibility
 
     }
 
@@ -930,11 +954,14 @@ namespace QuantLib {
                                        bool endOfMonth,
                                        bool isFxBaseCurrencyCollateralCurrency,
                                        Handle<YieldTermStructure> coll,
-                                       Calendar tradingCalendar)
+                                       Calendar tradingCalendar,
+                                       Pillar::Choice pillarChoice,
+                                       const Date& customPillarDate)
     : RelativeDateRateHelper(fwdPoint), spot_(std::move(spotFx)), tenor_(tenor),
       fixingDays_(fixingDays), cal_(std::move(calendar)), conv_(convention), eom_(endOfMonth),
       isFxBaseCurrencyCollateralCurrency_(isFxBaseCurrencyCollateralCurrency),
-      collHandle_(std::move(coll)), tradingCalendar_(std::move(tradingCalendar)) {
+      collHandle_(std::move(coll)), tradingCalendar_(std::move(tradingCalendar)),
+      pillarChoice_(pillarChoice) {
         registerWith(spot_);
         registerWith(collHandle_);
 
@@ -943,6 +970,7 @@ namespace QuantLib {
         else
             jointCalendar_ = JointCalendar(tradingCalendar_, cal_,
                                            JoinHolidays);
+        pillarDate_ = customPillarDate;
         FxSwapRateHelper::initializeDates();
     }
 
@@ -951,17 +979,22 @@ namespace QuantLib {
                                        const Date& startDate,
                                        const Date& endDate,
                                        bool isFxBaseCurrencyCollateralCurrency,
-                                       Handle<YieldTermStructure> coll)
-    : RelativeDateRateHelper(fwdPoint), spot_(std::move(spotFx)),
+                                       Handle<YieldTermStructure> coll,
+                                       Pillar::Choice pillarChoice,
+                                       const Date& customPillarDate)
+    : RelativeDateRateHelper(fwdPoint, false), spot_(std::move(spotFx)),
       isFxBaseCurrencyCollateralCurrency_(isFxBaseCurrencyCollateralCurrency),
-      collHandle_(std::move(coll)) {
+      collHandle_(std::move(coll)), pillarChoice_(pillarChoice) {
         registerWith(spot_);
         registerWith(collHandle_);
         earliestDate_ = startDate;
-        latestDate_ = endDate;
+        latestRelevantDate_ = maturityDate_ = endDate;
+        pillarDate_ = customPillarDate;
+        setPillarDate();
     }
 
     void FxSwapRateHelper::initializeDates() {
+        if (!updateDates_) return;
         // if the evaluation date is not a business day
         // then move to the next business day
         Date refDate = cal_.adjust(evaluationDate_);
@@ -970,11 +1003,40 @@ namespace QuantLib {
         if (!tradingCalendar_.empty()) {
             // check if fx trade can be settled in US, if not, adjust it
             earliestDate_ = jointCalendar_.adjust(earliestDate_);
-            latestDate_ = jointCalendar_.advance(earliestDate_, tenor_,
-                                                 conv_, eom_);
+            latestRelevantDate_ = maturityDate_ =
+                jointCalendar_.advance(earliestDate_, tenor_, conv_, eom_);
         } else {
-            latestDate_ = cal_.advance(earliestDate_, tenor_, conv_, eom_);
+            latestRelevantDate_ = maturityDate_ = cal_.advance(earliestDate_, tenor_, conv_, eom_);
         }
+        setPillarDate();
+    }
+
+    void FxSwapRateHelper::setPillarDate() {
+        switch (pillarChoice_) {
+          case Pillar::MaturityDate:
+            pillarDate_ = maturityDate_;
+            break;
+          case Pillar::LastRelevantDate:
+            pillarDate_ = latestRelevantDate_;
+            break;
+          case Pillar::StartDate:
+            pillarDate_ = earliestDate_;
+            break;
+          case Pillar::CustomDate:
+            // pillarDate_ already assigned at construction time
+            QL_REQUIRE(pillarDate_ >= earliestDate_,
+                "pillar date (" << pillarDate_ << ") must be later "
+                "than or equal to the instrument's earliest date (" <<
+                earliestDate_ << ")");
+            QL_REQUIRE(pillarDate_ <= latestRelevantDate_,
+                "pillar date (" << pillarDate_ << ") must be before "
+                "or equal to the instrument's latest relevant date (" <<
+                latestRelevantDate_ << ")");
+            break;
+          default:
+            QL_FAIL("unknown Pillar::Choice(" << Integer(pillarChoice_) << ")");
+        }
+        latestDate_ = pillarDate_; // backward compatibility
     }
 
     Real FxSwapRateHelper::impliedQuote() const {

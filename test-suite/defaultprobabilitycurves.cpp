@@ -11,7 +11,7 @@
  under the terms of the QuantLib license.  You should have received a
  copy of the license along with this program; if not, please email
  <quantlib-dev@lists.sf.net>. The license is also available online at
- <http://quantlib.org/license.shtml>.
+ <https://www.quantlib.org/license.shtml>.
 
  This program is distributed in the hope that it will be useful, but WITHOUT
  ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
@@ -173,6 +173,7 @@ void testBootstrapFromSpread() {
 
     std::vector<ext::shared_ptr<DefaultProbabilityHelper> > helpers;
 
+    helpers.reserve(n.size());
     for(Size i=0; i<n.size(); i++)
         helpers.push_back(
                 ext::shared_ptr<DefaultProbabilityHelper>(
@@ -180,7 +181,7 @@ void testBootstrapFromSpread() {
                                         settlementDays, calendar,
                                         frequency, convention, rule,
                                         dayCounter, recoveryRate,
-                                        discountCurve, true,
+                                        discountCurve, CreditDefaultSwap::PricingModel::Midpoint, true,
                                         CreditDefaultSwap::ProtectionPaymentTime::atDefault)));
 
     RelinkableHandle<DefaultProbabilityTermStructure> piecewiseCurve;
@@ -263,6 +264,7 @@ void testBootstrapFromUpfront() {
 
     std::vector<ext::shared_ptr<DefaultProbabilityHelper> > helpers;
 
+    helpers.reserve(n.size());
     for(Size i=0; i<n.size(); i++)
         helpers.push_back(
                 ext::shared_ptr<DefaultProbabilityHelper>(
@@ -271,7 +273,7 @@ void testBootstrapFromUpfront() {
                                          settlementDays, calendar,
                                          frequency, convention, rule,
                                          dayCounter, recoveryRate,
-                                         discountCurve,
+                                         discountCurve, CreditDefaultSwap::PricingModel::Midpoint,
                                          upfrontSettlementDays, 
                                          true, CreditDefaultSwap::ProtectionPaymentTime::atDefault,
                                          Date(), Actual360(true))));
@@ -395,7 +397,7 @@ BOOST_AUTO_TEST_CASE(testSingleInstrumentBootstrap) {
                                             settlementDays, calendar,
                                             frequency, convention, rule,
                                             dayCounter, recoveryRate,
-                                            discountCurve,
+                                            discountCurve, CreditDefaultSwap::PricingModel::Midpoint,
                                             true, CreditDefaultSwap::ProtectionPaymentTime::atDefault));
 
     PiecewiseDefaultCurve<HazardRate,BackwardFlat> defaultCurve(today, helpers,
@@ -522,10 +524,11 @@ BOOST_AUTO_TEST_CASE(testIterativeBootstrapRetries) {
     instruments.reserve(cdsSpreads.size());
     for (auto & cdsSpread : cdsSpreads) {
         instruments.push_back(ext::make_shared<SpreadCdsHelper>(
-            cdsSpread.second, cdsSpread.first, settlementDays, calendar,
-                                frequency, paymentConvention, rule, dayCounter, recoveryRate, usdYts,
-                                true, CreditDefaultSwap::ProtectionPaymentTime::atDefault, Date(),
-                                lastPeriodDayCounter));
+                            cdsSpread.second, cdsSpread.first, settlementDays, calendar,
+                            frequency, paymentConvention, rule, dayCounter, recoveryRate, usdYts, 
+                            CreditDefaultSwap::PricingModel::Midpoint,
+                            true, CreditDefaultSwap::ProtectionPaymentTime::atDefault, Date(),
+                            lastPeriodDayCounter));
     }
 
     // Create the default curve with the default IterativeBootstrap.

@@ -11,7 +11,7 @@
  under the terms of the QuantLib license.  You should have received a
  copy of the license along with this program; if not, please email
  <quantlib-dev@lists.sf.net>. The license is also available online at
- <http://quantlib.org/license.shtml>.
+ <https://www.quantlib.org/license.shtml>.
 
  This program is distributed in the hope that it will be useful, but WITHOUT
  ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
@@ -48,11 +48,11 @@ namespace QuantLib {
                      Natural overnightLockoutDays,
                      bool telescopicValueDates)
     : Swap(2), type_(type), nominal_(nominal), indexFraction_(indexFraction),
-      indexSpread_(indexSpread), indexPaymentCalendar_(indexPaymentCalendar),
-      indexPaymentConvention_(indexPaymentConvention), indexPaymentLag_(indexPaymentLag),
-      bmaPaymentCalendar_(bmaPaymentCalendar), bmaPaymentConvention_(bmaPaymentConvention),
-      bmaPaymentLag_(bmaPaymentLag), overnightLockoutDays_(overnightLockoutDays),
-      telescopicValueDates_(telescopicValueDates) {
+      indexSpread_(indexSpread), bmaIndex_(bmaIndex), index_(index),
+      indexPaymentCalendar_(indexPaymentCalendar), indexPaymentConvention_(indexPaymentConvention),
+      indexPaymentLag_(indexPaymentLag), bmaPaymentCalendar_(bmaPaymentCalendar),
+      bmaPaymentConvention_(bmaPaymentConvention), bmaPaymentLag_(bmaPaymentLag),
+      overnightLockoutDays_(overnightLockoutDays), telescopicValueDates_(telescopicValueDates) {
 
         auto ois = QuantLib::ext::dynamic_pointer_cast<OvernightIndex>(index);
 
