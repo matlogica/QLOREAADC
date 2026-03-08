@@ -272,7 +272,7 @@ namespace QuantLib {
     namespace {
 
         Real smallest_positive_root(Real c1, Real c2, Real c3, Real c4) {
-            auto [r1, r2, r3] = boost::math::tools::cubic_roots(c1, c2, c3, c4);
+            auto [r1, r2, r3] = boost::math::tools::cubic_roots(AAD_PASSIVE(c1), AAD_PASSIVE(c2), AAD_PASSIVE(c3), AAD_PASSIVE(c4));
             if (std::isnan(r3)) {
                 // single root (or two equal ones), check that it's positive
                 QL_REQUIRE(r1 > 0.0, "no positive root");
@@ -329,7 +329,7 @@ namespace QuantLib {
                   nu = std::sqrt(nu2);
                   rho = (1/nu) * (2*sigma_1 + (1-beta)*sigma_0);
               } else {
-                  rho = boost::math::sign(2*sigma_1 + (1-beta)*sigma_0);
+                  rho = aadc::sign(2*sigma_1 + (1-beta)*sigma_0);
                   nu = (1/rho) * (2*sigma_1 + (1-beta)*sigma_0);
               }
 
@@ -362,7 +362,7 @@ namespace QuantLib {
                   nu = std::sqrt(nu2);
                   rho = (1 / (nu * (f + b))) * (2 * sigma_1 - beta * sigma_0);
               } else {
-                  rho = boost::math::sign((1 / (f + b)) * (2 * sigma_1 - beta * sigma_0));
+                  rho = aadc::sign((1 / (f + b)) * (2 * sigma_1 - beta * sigma_0));
                   nu = (1 / (rho * (f + b))) * (2 * sigma_1 - beta * sigma_0);
               }
 

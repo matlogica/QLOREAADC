@@ -90,8 +90,8 @@ namespace QuantLib {
         Real forwardPrice = s0 * dividendDiscount / riskFreeDiscountForFwdEstimation;
 
         auto [variance, volType, displacement] = convertInputVariance(
-            modelType_, displacement_, *process_->blackVolatility(), forwardPrice, payoff->strike(),
-            process_->blackVolatility()->timeFromReference(arguments_.exercise->lastDate()));
+            modelType_, AAD_PASSIVE(displacement_), process_->blackVolatility().currentLink(), AAD_PASSIVE(forwardPrice), AAD_PASSIVE(payoff->strike()),
+            AAD_PASSIVE(process_->blackVolatility()->timeFromReference(arguments_.exercise->lastDate())));
         
         DiffusionCalculator black(payoff, forwardPrice, std::sqrt(variance), df, volType, displacement);
 

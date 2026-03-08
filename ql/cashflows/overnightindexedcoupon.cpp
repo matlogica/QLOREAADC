@@ -311,7 +311,7 @@ namespace QuantLib {
 
     void CappedFlooredOvernightIndexedCoupon::performCalculations() const {
         QL_REQUIRE(underlying_->pricer(), "underlying coupon pricer not set");
-        Rate swapletRate = nakedOption_ ? 0.0 : underlying_->rate();
+        Rate swapletRate = nakedOption_ ? Real(0.0) : underlying_->rate();
         auto cfONPricer = ext::dynamic_pointer_cast<OvernightIndexedCouponPricer>(pricer());
         QL_REQUIRE(cfONPricer, "coupon pricer not an instance of OvernightIndexedCouponPricer");
 

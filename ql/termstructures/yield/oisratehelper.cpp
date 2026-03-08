@@ -226,7 +226,7 @@ namespace QuantLib {
         // weak implementation... to be improved
         static const Spread basisPoint = 1.0e-4;
         Real floatingLegNPV = swap_->overnightLegNPV();
-        Spread spread = overnightSpread_.empty() ? 0.0 : overnightSpread_->value();
+        Spread spread = overnightSpread_.empty() ? Real(0.0) : overnightSpread_->value();
         Real spreadNPV = swap_->overnightLegBPS()/basisPoint*spread;
         Real totNPV = - (floatingLegNPV+spreadNPV);
         Real result = totNPV/(swap_->fixedLegBPS()/basisPoint);
