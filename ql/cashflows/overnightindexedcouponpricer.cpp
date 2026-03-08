@@ -177,7 +177,7 @@ namespace QuantLib {
                 Time span = (date >= interestDates[position + 1] ?
                                  dt[position] :
                                  index->dayCounter().yearFraction(interestDates[position], date));
-                Spread spreadToAdd = compoundSpreadDaily ? couponSpread : 0.0;
+                Spread spreadToAdd = compoundSpreadDaily ? couponSpread : Real(0.0);
                 return span * (fixing + spreadToAdd);
             };
 

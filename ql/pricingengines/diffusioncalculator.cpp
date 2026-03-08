@@ -29,17 +29,17 @@ namespace QuantLib {
         double forward, double strike, double ttm, double nVol, double displacement) {
         QL_REQUIRE(!close_enough(forward, 0.0), "forward is 0.0, can not convert normal vol to shifted lognormal vol");
         auto optionType = forward > strike ? Option::Type::Put : Option::Type::Call;
-        double premium = bachelierBlackFormula(optionType, strike, forward, nVol * std::sqrt(ttm));
+        double premium = AAD_PASSIVE(bachelierBlackFormula(optionType, strike, forward, nVol * std::sqrt(ttm)));
         double slnVol =
-            blackFormulaImpliedStdDev(optionType, strike, forward, premium, 1.0, displacement, nVol / forward );
+            AAD_PASSIVE(blackFormulaImpliedStdDev(optionType, strike, forward, premium, 1.0, displacement, nVol / forward ));
         return slnVol / sqrt(ttm);
     }
 
     double convertShiftedLognormalToNormalVol(
         double forward, double strike, double ttm, double slnVol, double displacement) {
         auto optionType = forward > strike ? Option::Type::Put : Option::Type::Call;
-        double price = blackFormula(optionType, strike, forward, slnVol * std::sqrt(ttm), 1.0, displacement);
-        double nVol = bachelierBlackFormulaImpliedVol(optionType, strike, forward, ttm, price);
+        double price = AAD_PASSIVE(blackFormula(optionType, strike, forward, slnVol * std::sqrt(ttm), 1.0, displacement));
+        double nVol = AAD_PASSIVE(bachelierBlackFormulaImpliedVol(optionType, strike, forward, ttm, price));
         return nVol;
     }
 
@@ -49,9 +49,9 @@ namespace QuantLib {
         if (close_enough(oldDisplacement, newDisplacement))
             return slnVol;
         auto optionType = forward > strike ? Option::Type::Put : Option::Type::Call;
-        double price = blackFormula(optionType, strike, forward, slnVol, 1.0, oldDisplacement);
+        double price = AAD_PASSIVE(blackFormula(optionType, strike, forward, slnVol, 1.0, oldDisplacement));
         double newSlnVol =
-            blackFormulaImpliedStdDev(optionType, strike, forward, price, 1.0, newDisplacement);
+            AAD_PASSIVE(blackFormulaImpliedStdDev(optionType, strike, forward, price, 1.0, newDisplacement));
         return newSlnVol / sqrt(ttm);
     }
 
@@ -115,7 +115,7 @@ namespace QuantLib {
                                        double strike,
                                        double t) {
         return convertInputVolatility(outputModelType, displacement, volTS->volType(),
-                                      volTS->shift(), volTS->blackVol(t, strike), forward, strike,
+                                      AAD_PASSIVE(volTS->shift()), AAD_PASSIVE(volTS->blackVol(t, strike)), forward, strike,
                                       t);
     }
 
