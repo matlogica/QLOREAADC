@@ -25,45 +25,45 @@
 #include <ql/pricingengines/diffusioncalculator.hpp>
 namespace QuantLib {
 
-    double convertNormalToShiftedLogNormalVol(
-        double forward, double strike, double ttm, double nVol, double displacement) {
+    Real convertNormalToShiftedLogNormalVol(
+        Real forward, Real strike, Real ttm, Real nVol, Real displacement) {
         QL_REQUIRE(!close_enough(forward, 0.0), "forward is 0.0, can not convert normal vol to shifted lognormal vol");
-        auto optionType = forward > strike ? Option::Type::Put : Option::Type::Call;
-        double premium = AAD_PASSIVE(bachelierBlackFormula(optionType, strike, forward, nVol * std::sqrt(ttm)));
-        double slnVol =
+        auto optionType = AAD_PASSIVE(forward > strike) ? Option::Type::Put : Option::Type::Call;
+        Real premium = AAD_PASSIVE(bachelierBlackFormula(optionType, strike, forward, nVol * std::sqrt(ttm)));
+        Real slnVol =
             AAD_PASSIVE(blackFormulaImpliedStdDev(optionType, strike, forward, premium, 1.0, displacement, nVol / forward ));
         return slnVol / sqrt(ttm);
     }
 
-    double convertShiftedLognormalToNormalVol(
-        double forward, double strike, double ttm, double slnVol, double displacement) {
-        auto optionType = forward > strike ? Option::Type::Put : Option::Type::Call;
-        double price = AAD_PASSIVE(blackFormula(optionType, strike, forward, slnVol * std::sqrt(ttm), 1.0, displacement));
-        double nVol = AAD_PASSIVE(bachelierBlackFormulaImpliedVol(optionType, strike, forward, ttm, price));
+    Real convertShiftedLognormalToNormalVol(
+        Real forward, Real strike, Real ttm, Real slnVol, Real displacement) {
+        auto optionType = AAD_PASSIVE(forward > strike) ? Option::Type::Put : Option::Type::Call;
+        Real price = AAD_PASSIVE(blackFormula(optionType, strike, forward, slnVol * std::sqrt(ttm), 1.0, displacement));
+        Real nVol = AAD_PASSIVE(bachelierBlackFormulaImpliedVol(optionType, strike, forward, ttm, price));
         return nVol;
     }
 
-    double convertShiftedLognormalToShiftedLognormalVol(
-        double forward, double strike, double ttm, double slnVol, double oldDisplacement,
-        double newDisplacement) {
+    Real convertShiftedLognormalToShiftedLognormalVol(
+        Real forward, Real strike, Real ttm, Real slnVol, Real oldDisplacement,
+        Real newDisplacement) {
         if (close_enough(oldDisplacement, newDisplacement))
             return slnVol;
-        auto optionType = forward > strike ? Option::Type::Put : Option::Type::Call;
-        double price = AAD_PASSIVE(blackFormula(optionType, strike, forward, slnVol, 1.0, oldDisplacement));
-        double newSlnVol =
+        auto optionType = AAD_PASSIVE(forward > strike) ? Option::Type::Put : Option::Type::Call;
+        Real price = AAD_PASSIVE(blackFormula(optionType, strike, forward, slnVol, 1.0, oldDisplacement));
+        Real newSlnVol =
             AAD_PASSIVE(blackFormulaImpliedStdDev(optionType, strike, forward, price, 1.0, newDisplacement));
         return newSlnVol / sqrt(ttm);
     }
 
-    std::tuple<double, VolatilityType, double>
+    std::tuple<Real, VolatilityType, Real>
     convertInputVolatility(DiffusionModelType outputModelType,
-                           double outputDisplacement,
+                           Real outputDisplacement,
                            VolatilityType inputVolType,
-                           double inputDisplacement,
-                           double inputVol,
-                           double forward,
-                           double strike,
-                           double t) {
+                           Real inputDisplacement,
+                           Real inputVol,
+                           Real forward,
+                           Real strike,
+                           Real t) {
         if (outputModelType == DiffusionModelType::AsInputVolatilityType){
             return std::make_tuple(inputVol, inputVolType, inputDisplacement);
         }
@@ -72,21 +72,21 @@ namespace QuantLib {
                                  VolatilityType::ShiftedLognormal :
                                  VolatilityType::Normal;
         auto targetDisplacement =
-            outputModelType == DiffusionModelType::Black ? outputDisplacement : 0.0;
+            outputModelType == DiffusionModelType::Black ? outputDisplacement : Real(0.0);
 
 
         if (inputVolType == VolatilityType::ShiftedLognormal &&
             targetVolType == VolatilityType::Normal) {
-            double slnVol = inputVol;
-            double nVol =
+            Real slnVol = inputVol;
+            Real nVol =
                 convertShiftedLognormalToNormalVol(forward, strike, t, slnVol, inputDisplacement);
             return std::make_tuple(nVol, VolatilityType::Normal, targetDisplacement);
         }
 
         if (inputVolType == VolatilityType::Normal &&
             targetVolType == VolatilityType::ShiftedLognormal) {
-            double nVol = inputVol;
-            double slnVol =
+            Real nVol = inputVol;
+            Real slnVol =
                 convertNormalToShiftedLogNormalVol(forward, strike, t, nVol, targetDisplacement);
             return std::make_tuple(slnVol, VolatilityType::ShiftedLognormal, targetDisplacement);
         }
@@ -95,8 +95,8 @@ namespace QuantLib {
             targetVolType == VolatilityType::ShiftedLognormal &&
             !close_enough(inputDisplacement, targetDisplacement)) {
             // need to convert the vol to the new displacement
-            double slnVol = inputVol;
-            double newSlnVol = convertShiftedLognormalToShiftedLognormalVol(
+            Real slnVol = inputVol;
+            Real newSlnVol = convertShiftedLognormalToShiftedLognormalVol(
                 forward, strike, t, slnVol, inputDisplacement, targetDisplacement);
             return std::make_tuple(newSlnVol, VolatilityType::ShiftedLognormal,
                                    targetDisplacement);
@@ -107,25 +107,25 @@ namespace QuantLib {
 
     // Convert the given implied volatility to the implied volatility of the target model type
     // (Black, Bachelier, or AsInputVolatilityType i.e no conversion)
-    std::tuple<double, VolatilityType, double>
+    std::tuple<Real, VolatilityType, Real>
     convertInputVolatility(DiffusionModelType outputModelType,
-                                       double displacement,
+                                       Real displacement,
                                        QuantLib::ext::shared_ptr<BlackVolTermStructure> volTS,
-                                       double forward,
-                                       double strike,
-                                       double t) {
+                                       Real forward,
+                                       Real strike,
+                                       Real t) {
         return convertInputVolatility(outputModelType, displacement, volTS->volType(),
                                       AAD_PASSIVE(volTS->shift()), AAD_PASSIVE(volTS->blackVol(t, strike)), forward, strike,
                                       t);
     }
 
-    std::tuple<double, VolatilityType, double>
+    std::tuple<Real, VolatilityType, Real>
     convertInputVariance(DiffusionModelType outputModelType,
-                         double displacement,
+                         Real displacement,
                          QuantLib::ext::shared_ptr<BlackVolTermStructure> volTS,
-                         double forward,
-                         double strike,
-                         double t) {
+                         Real forward,
+                         Real strike,
+                         Real t) {
 
         auto [vol, volType, outputDisplacement] =
             convertInputVolatility(outputModelType, displacement, volTS, forward, strike, t);

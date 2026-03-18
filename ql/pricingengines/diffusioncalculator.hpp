@@ -42,38 +42,38 @@ namespace QuantLib {
     // given the model type requested (Black, Bachelier, or AsInputVolatilityType)
     // and the input vol termstructure with a given volType and (shifted lognormal or normal) and
     // displacement
-    std::tuple<double, VolatilityType, double>
+    std::tuple<Real, VolatilityType, Real>
     convertInputVariance(DiffusionModelType outputModelType,
-                                      double displacement,
+                                      Real displacement,
                                       QuantLib::ext::shared_ptr<BlackVolTermStructure> volTS,
-                                      double forward,
-                                      double strike,
-                                      double t);
+                                      Real forward,
+                                      Real strike,
+                                      Real t);
 
-    std::tuple<double, VolatilityType, double>
+    std::tuple<Real, VolatilityType, Real>
     convertInputVolatility(DiffusionModelType outputModelType,
-                                 double displacement,
+                                 Real displacement,
                                  QuantLib::ext::shared_ptr<BlackVolTermStructure> volTS,
-                                 double forward,
-                                 double strike,
-                                 double t);
+                                 Real forward,
+                                 Real strike,
+                                 Real t);
 
-    std::tuple<double, VolatilityType, double>
+    std::tuple<Real, VolatilityType, Real>
     convertInputVolatility(DiffusionModelType outputModelType,
-                           double outputDisplacement,
+                           Real outputDisplacement,
                            VolatilityType inputVolType,
-                           double inputDisplacement,
-                           double inputVol,
-                           double forward,
-                           double strike,
-                           double t);
+                           Real inputDisplacement,
+                           Real inputVol,
+                           Real forward,
+                           Real strike,
+                           Real t);
 
 
-    double convertNormalToShiftedLogNormalVol(
-        double forward, double strike, double ttm, double nVol, double displacement);
+    Real convertNormalToShiftedLogNormalVol(
+        Real forward, Real strike, Real ttm, Real nVol, Real displacement);
 
-    double convertShiftedLognormalToNormalVol(
-        double forward, double strike, double ttm, double slnVol, double displacement);
+    Real convertShiftedLognormalToNormalVol(
+        Real forward, Real strike, Real ttm, Real slnVol, Real displacement);
 
 
     //! Calculator class supporting shifted lognormal (Black) and normal (Bachelier) models
