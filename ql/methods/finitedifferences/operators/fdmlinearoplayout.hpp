@@ -63,7 +63,7 @@ namespace QuantLib {
         }
 
         Size index(const std::vector<Size>& coordinates) const {
-            return std::inner_product(coordinates.begin(),
+            return aadcstd::inner_product(coordinates.begin(),
                                       coordinates.end(),
                                       spacing_.begin(), Size(0));
         }

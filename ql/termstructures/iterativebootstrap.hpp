@@ -287,10 +287,8 @@ namespace detail {
                 Real guess = Traits::guess(i, ts_, validData, firstAliveHelper_);
 
                 // adjust guess if needed
-                if (guess >= max)
-                    guess = max - (max - min) / 5.0;
-                else if (guess <= min)
-                    guess = min + (max - min) / 5.0;
+                guess = iIf(guess >= max, max - (max - min) / 5.0,
+                            iIf(guess <= min, min + (max - min) / 5.0, guess));
 
                 // extend interpolation if needed
                 if (!validData) {

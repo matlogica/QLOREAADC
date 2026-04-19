@@ -75,7 +75,7 @@ namespace QuantLib {
                             Size n)
         : BasketPayoff(p), weights_(n, 1.0/static_cast<Real>(n)) {}
         Real accumulate(const Array& a) const override {
-            return std::inner_product(weights_.begin(),
+            return aadcstd::inner_product(weights_.begin(),
                                       weights_.end(),
                                       a.begin(), Real(0.0));
         }

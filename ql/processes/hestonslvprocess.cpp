@@ -84,20 +84,34 @@ namespace QuantLib {
                        + theta_*mixedSigma_*mixedSigma_/(2*kappa_)*(1-ex)*(1-ex);
         const Real psi = s2/(m*m);
 
-        if (psi < 1.5) {
-            const Real b2 = 2/psi-1+std::sqrt(2/psi*(2/psi-1));
-            const Real b  = std::sqrt(b2);
-            const Real a  = m/(1+b2);
+        // Branchless QE: evaluate both quadratic and exponential paths, blend with iIf.
+        // This ensures correctness across AVX lanes when psi varies per path.
+        //
+        // Guard denominators to keep both paths numerically valid regardless of psi:
+        // - Quadratic needs 2/psi - 1 >= 0, i.e. psi <= 2. For psi >= 1.5 we clamp the
+        //   inner expression to 0 (the iIf discards this lane's result anyway).
+        // - Exponential needs p in [0,1), i.e. psi >= 1. For psi < 1.5 we clamp p to 0.
+        const Real two_over_psi = Real(2.0)/psi;
+        const Real inner = iIf(two_over_psi > Real(1.0),
+                               two_over_psi*(two_over_psi - Real(1.0)),
+                               Real(0.0));
+        const Real b2 = iIf(two_over_psi > Real(1.0),
+                            two_over_psi - Real(1.0) + std::sqrt(inner),
+                            Real(0.0));
+        const Real b  = std::sqrt(b2);
+        const Real a  = m/(Real(1.0)+b2);
+        const Real quad_val = a*(b+dw[1])*(b+dw[1]);
 
-            retVal[1] = a*(b+dw[1])*(b+dw[1]);
-        }
-        else {
-            const Real p = (psi-1)/(psi+1);
-            const Real beta = (1-p)/m;
-            const Real u = CumulativeNormalDistribution()(dw[1]);
+        const Real p = iIf(psi > Real(1.0),
+                           (psi-Real(1.0))/(psi+Real(1.0)),
+                           Real(0.0));
+        const Real beta = (Real(1.0)-p)/m;
+        const Real u = CumulativeNormalDistribution()(dw[1]);
+        const Real exp_val = iIf(u <= p,
+                                 Real(0.0),
+                                 std::log((Real(1.0)-p)/(Real(1.0)-u))/beta);
 
-            retVal[1] = ((u <= p) ? Real(0.0) : std::log((1-p)/(1-u))/beta);
-        }
+        retVal[1] = iIf(psi < Real(1.5), quad_val, exp_val);
 
         const Real mu = riskFreeRate()->forwardRate(t0, t0+dt, Continuous).rate()
              - dividendYield()->forwardRate(t0, t0+dt, Continuous).rate();

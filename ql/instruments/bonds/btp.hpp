@@ -211,7 +211,7 @@ namespace QuantLib {
     }
 
     inline Rate RendistatoCalculator::yield() const {
-        return std::inner_product(basket_->weights().begin(),
+        return aadcstd::inner_product(basket_->weights().begin(),
                                   basket_->weights().end(),
                                   yields().begin(), Real(0.0));
     }

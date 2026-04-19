@@ -44,7 +44,7 @@ namespace QuantLib {
         {
             /* check factors in LM are normalized. */
             for (const auto& factorWeight : factorWeights) {
-                Real factorsNorm = std::inner_product(factorWeight.begin(), factorWeight.end(),
+                Real factorsNorm = aadcstd::inner_product(factorWeight.begin(), factorWeight.end(),
                                                       factorWeight.begin(), Real(0.));
                 QL_REQUIRE(factorsNorm < 1., 
                     "Non normal random factor combination.");
@@ -83,7 +83,7 @@ namespace QuantLib {
           depending on those values.
         */
         Probability density(const std::vector<Real>& m) const {
-            return std::accumulate(m.begin(), m.end(), Real(1.),
+            return aadcstd::accumulate(m.begin(), m.end(), Real(1.),
                                    [&](Real x, Real y) -> Real { return x*density_(y); });
         }
         /*! Returns the inverse of the cumulative distribution of the (modelled) 

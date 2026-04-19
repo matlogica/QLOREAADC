@@ -119,7 +119,7 @@ namespace QuantLib {
         if (flip) {
             //q1 = inverse(C)*vStar1;
             for (Size i=0; i < n_; ++i)
-                q1[i] = (vStar1[i] - std::inner_product(
+                q1[i] = (vStar1[i] - aadcstd::inner_product(
                     C.row_begin(i), C.row_begin(i) + i, q1.begin(), Real(0.0)))/C[i][i];
 
             vStar1 /= Norm2(q1);
@@ -194,7 +194,7 @@ namespace QuantLib {
 
         Array vq(n_);
         for (Size i=0; i < n_; ++i)
-            vq[i] = 0.5*std::accumulate(
+            vq[i] = 0.5*aadcstd::accumulate(
                 v.row_begin(i), v.row_end(i), Real(0.0),
                 [](Real acc, Real x) -> Real { return acc + x*x; }
             );
@@ -234,7 +234,7 @@ namespace QuantLib {
 
                 const auto deltaPricer = [&](const Array& z) -> Real {
                     const Real d = dStore[dStoreCounter++];
-                    const Real vz = std::inner_product(
+                    const Real vz = aadcstd::inner_product(
                         v.row_begin(k), v.row_end(k), z.begin(), Real(0.0));
                     const Real f = std::exp(-M_SQRT2*vz - vq[k]);
 
@@ -250,7 +250,7 @@ namespace QuantLib {
             if (controlVariate_) {
                 for (Size k=0; k < n_; ++k) {
                     const auto fHatPricer =  [&](const Array& z) -> Real {
-                        const Real vz = std::inner_product(
+                        const Real vz = aadcstd::inner_product(
                             v.row_begin(k), v.row_end(k), z.begin(), Real(0.0));
                         const Real f = std::exp(-M_SQRT2*vz - vq[k]);
 
@@ -259,7 +259,7 @@ namespace QuantLib {
                 fHat[k] = ghq(fHatPricer) * normFactor;
                 }
                 const Array cv = fwdDelta*fwd*(fHat-1.0);
-                results_.value -= std::accumulate(cv.begin(), cv.end(), Real(0.0));
+                results_.value -= aadcstd::accumulate(cv.begin(), cv.end(), Real(0.0));
             }
         }
     }

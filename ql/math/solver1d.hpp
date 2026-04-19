@@ -29,6 +29,9 @@
 #include <ql/patterns/curiouslyrecurring.hpp>
 #include <ql/errors.hpp>
 #include <algorithm>
+#ifdef AADC_QL
+#include <aadcext/ql/solver1d.hpp>
+#endif
 #include <iomanip>
 
 namespace QuantLib {
@@ -85,6 +88,11 @@ namespace QuantLib {
                    Real accuracy,
                    Real guess,
                    Real step) const {
+#ifdef AADC_QL
+            if (idouble::isRecording()) {
+                QL_FAIL("Solver1D::solve with step not supported in recording mode");
+            }
+#endif
 
             QL_REQUIRE(accuracy>0.0,
                        "accuracy (" << accuracy << ") must be positive");
@@ -165,6 +173,13 @@ namespace QuantLib {
                    Real guess,
                    Real xMin,
                    Real xMax) const {
+#ifdef AADC_QL
+            if (idouble::isRecording()) {
+                typedef typename std::remove_const<
+                    typename std::remove_reference<decltype(*this)>::type>::type SolverType;
+                return AADCQL1DSolver<SolverType, F>(f, accuracy, guess, xMin, xMax);
+            }
+#endif
 
             QL_REQUIRE(accuracy>0.0,
                        "accuracy (" << accuracy << ") must be positive");

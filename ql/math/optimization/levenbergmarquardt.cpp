@@ -22,6 +22,9 @@
 #include <ql/math/optimization/lmdif.hpp>
 #include <ql/math/optimization/levenbergmarquardt.hpp>
 #include <functional>
+#ifdef AADC_QL
+#include <aadcext/ql/levenbergmarquardt.hpp>
+#endif
 #include <memory>
 
 namespace QuantLib {
@@ -38,6 +41,11 @@ namespace QuantLib {
 
     EndCriteria::Type LevenbergMarquardt::minimize(Problem& P,
                                                    const EndCriteria& endCriteria) {
+#ifdef AADC_QL
+        if (idouble::isRecording()) {
+            return AADCLevenbergMarquardtMinimize(P, endCriteria);
+        }
+#endif
         P.reset();
         const Array& initX = P.currentValue();
         currentProblem_ = &P;

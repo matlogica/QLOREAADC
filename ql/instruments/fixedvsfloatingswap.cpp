@@ -95,7 +95,7 @@ namespace QuantLib {
             constantNominals_ = true;
             Real front = fixedNominals_[0];
             for (auto x : fixedNominals_) {
-                if (x != front) {
+                if (AAD_PASSIVE_SAFE(x) != AAD_PASSIVE_SAFE(front)) {
                     constantNominals_ = false;
                     break;
                 }
@@ -194,12 +194,12 @@ namespace QuantLib {
             fairSpread_ = Null<Spread>();
         }
 
-        if (fairRate_ == Null<Rate>()) {
+        if (fairRate_ == Null<Real>()) {
             // calculate it from other results
             if (legBPS_[0] != Null<Real>())
                 fairRate_ = fixedRate_ - NPV_/(legBPS_[0]/basisPoint);
         }
-        if (fairSpread_ == Null<Spread>()) {
+        if (fairSpread_ == Null<Real>()) {
             // ditto
             if (legBPS_[1] != Null<Real>())
                 fairSpread_ = spread_ - NPV_/(legBPS_[1]/basisPoint);

@@ -149,7 +149,7 @@ namespace QuantLib {
         const std::vector<Integer>& degreesFreedom,
         const std::vector<Real>& factors,
         Real accuracy)
-    : normSqr_(std::inner_product(factors.begin(), factors.end(),
+    : normSqr_(aadcstd::inner_product(factors.begin(), factors.end(),
         factors.begin(), Real(0.))),
       accuracy_(accuracy), distrib_(degreesFreedom, factors) { }
 

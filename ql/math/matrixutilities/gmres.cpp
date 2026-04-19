@@ -131,7 +131,7 @@ namespace QuantLib {
         y[k-1]=z[k-1]/h[k-1][k-1];
 
         for (Integer i=k-2; i >= 0; --i) {
-            y[i] = (z[i] - std::inner_product(
+            y[i] = (z[i] - aadcstd::inner_product(
                  h[i].begin()+i+1, h[i].begin()+k, y.begin()+i+1, Real(0.0)))/h[i][i];
         }
 

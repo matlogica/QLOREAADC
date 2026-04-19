@@ -40,7 +40,7 @@ namespace QuantLib {
     Real PiecewiseConstantVariance::totalVariance(Size i) const {
         QL_REQUIRE(i<variances().size(),
                    "invalid step index");
-        return std::accumulate(variances().begin(),
+        return aadcstd::accumulate(variances().begin(),
                                variances().begin()+i+1, Real(0.0));
     }
 

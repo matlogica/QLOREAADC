@@ -45,7 +45,7 @@ namespace QuantLib {
                        // num factors plus one
                        "Incompatible number of T functions and number of factors.");
 
-            Real factorsNorm = std::inner_product(factorWeight.begin(), factorWeight.end(),
+            Real factorsNorm = aadcstd::inner_product(factorWeight.begin(), factorWeight.end(),
                                                   factorWeight.begin(), Real(0.));
             QL_REQUIRE(factorsNorm < 1., 
                 "Non normal random factor combination.");

@@ -76,7 +76,7 @@ namespace QuantLib {
 
                     Array w(n, 0.0);
                     for (Size l=0; l < n; ++l)
-                        w[l] += std::inner_product(
+                        w[l] += aadcstd::inner_product(
                             v.begin()+i, v.end(), q.column_begin(l)+i, Real(0.0));
 
                     for (Size k=i; k < m; ++k) {

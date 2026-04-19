@@ -38,7 +38,7 @@ namespace QuantLib {
         virtual Real value(const Array& x) const {
             Array v = values(x);
             std::transform(v.begin(), v.end(), v.begin(), [](Real x) -> Real { return x*x; });
-            return std::sqrt(std::accumulate(v.begin(), v.end(), Real(0.0)) /
+            return std::sqrt(aadcstd::accumulate(v.begin(), v.end(), Real(0.0)) /
                              static_cast<Real>(v.size()));
         }
         //! method to overload to compute the cost function values in x
@@ -94,6 +94,11 @@ namespace QuantLib {
 
         //! Default epsilon for finite difference method :
         virtual Real finiteDifferenceEpsilon() const { return 1e-8; }
+
+        //! Invalidate any internal caches so the next values() call
+        //! recomputes everything from scratch. Used by AADC recording
+        //! to ensure full dependency capture on tape.
+        virtual void invalidateCaches() const {}
     };
 
     template <class ValuesFn>

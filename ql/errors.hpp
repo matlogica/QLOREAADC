@@ -130,7 +130,7 @@ QL_MULTILINE_ASSERTION_END
 */
 #define QL_ENSURE(condition,message) \
 QL_MULTILINE_ASSERTION_BEGIN \
-if (!(condition)) { \
+if (!AADC_QL_REQUIRE_HELPER(condition)) { \
     std::ostringstream _ql_msg_stream; \
     _ql_msg_stream << message; \
     throw QuantLib::Error(__FILE__,__LINE__, \

@@ -1,4 +1,7 @@
 set(QL_TEST_SOURCES
+    aadctests.cpp
+    aadchestonslv.cpp
+    aadcparrate.cpp
     americanoption.cpp
     amortizingbond.cpp
     andreasenhugevolatilityinterpl.cpp

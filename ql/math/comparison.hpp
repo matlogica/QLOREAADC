@@ -38,8 +38,8 @@ namespace QuantLib {
         where \f$ \varepsilon \f$ is \f$ n \f$ times the machine accuracy;
         \f$ n \f$ equals 42 if not given.
     */
-    bool close(Real x, Real y);
-    bool close(Real x, Real y, Size n);
+    ibool close(Real x, Real y);
+    ibool close(Real x, Real y, Size n);
 
     /*! Follows somewhat the advice of Knuth on checking for floating-point
         equality. The closeness relationship is:
@@ -50,74 +50,49 @@ namespace QuantLib {
         where \f$ \varepsilon \f$ is \f$ n \f$ times the machine accuracy;
         \f$ n \f$ equals 42 if not given.
     */
-    bool close_enough(Real x, Real y);
-    bool close_enough(Real x, Real y, Size n);
+    ibool close_enough(Real x, Real y);
+    ibool close_enough(Real x, Real y, Size n);
 
 
     // inline definitions
 
-    inline bool close(Real x, Real y) {
-        // we're duplicating the code here instead of calling close(x,y,42)
-        // for optimization; this allows us to make tolerance constexpr
-        // and shave a few more cycles.
+    // Branchless close/close_enough returning ibool. The original QL code used
+    // if/else with AAD_BRANCH which froze branches during AADC recording. These
+    // versions compose with iIf and other active-mode predicates without
+    // triggering stochastic ibool→bool conversions.
 
-        // Deals with +infinity and -infinity representations etc.
-        if (x == y)
-            return true;
-
+    inline ibool close(Real x, Real y) {
+        using namespace aadcBoolOps;
         Real diff = std::fabs(x-y);
-        constexpr double tolerance = 42 * QL_EPSILON;
-
-        if (x == 0.0 || y == 0.0)
-            return diff < (tolerance * tolerance);
-
-        return diff <= tolerance*std::fabs(x) &&
-               diff <= tolerance*std::fabs(y);
+        constexpr double tolerance = 42.0 * QL_EPSILON;
+        Real scale = std::max(std::fabs(x), std::fabs(y));
+        return ibool(diff <= Real(tolerance) * scale)
+            || ibool(diff < Real(tolerance * tolerance));
     }
 
-    inline bool close(Real x, Real y, Size n) {
-        // Deals with +infinity and -infinity representations etc.
-        if (x == y)
-            return true;
-
-        Real diff = std::fabs(x-y), tolerance = n * QL_EPSILON;
-
-        if (x == 0.0 || y == 0.0)
-            return diff < (tolerance * tolerance);
-
-        return diff <= tolerance*std::fabs(x) &&
-               diff <= tolerance*std::fabs(y);
+    inline ibool close(Real x, Real y, Size n) {
+        using namespace aadcBoolOps;
+        Real diff = std::fabs(x-y), tolerance = Real(n * QL_EPSILON);
+        Real scale = std::max(std::fabs(x), std::fabs(y));
+        return ibool(diff <= tolerance * scale)
+            || ibool(diff < tolerance * tolerance);
     }
 
-    inline bool close_enough(Real x, Real y) {
-        // see close() for a note on duplication
-
-        // Deals with +infinity and -infinity representations etc.
-        if (x == y)
-            return true;
-
+    inline ibool close_enough(Real x, Real y) {
+        using namespace aadcBoolOps;
         Real diff = std::fabs(x-y);
-        constexpr double tolerance = 42 * QL_EPSILON;
-
-        if (x == 0.0 || y == 0.0) // x or y = 0.0
-            return diff < (tolerance * tolerance);
-
-        return diff <= tolerance*std::fabs(x) ||
-               diff <= tolerance*std::fabs(y);
+        constexpr double tolerance = 42.0 * QL_EPSILON;
+        Real scale = std::max(std::fabs(x), std::fabs(y));
+        return ibool(diff <= Real(tolerance) * scale)
+            || ibool(diff < Real(tolerance * tolerance));
     }
 
-    inline bool close_enough(Real x, Real y, Size n) {
-        // Deals with +infinity and -infinity representations etc.
-        if (x == y)
-            return true;
-
-        Real diff = std::fabs(x-y), tolerance = n * QL_EPSILON;
-
-        if (x == 0.0 || y == 0.0)
-            return diff < (tolerance * tolerance);
-
-        return diff <= tolerance*std::fabs(x) ||
-               diff <= tolerance*std::fabs(y);
+    inline ibool close_enough(Real x, Real y, Size n) {
+        using namespace aadcBoolOps;
+        Real diff = std::fabs(x-y), tolerance = Real(n * QL_EPSILON);
+        Real scale = std::max(std::fabs(x), std::fabs(y));
+        return ibool(diff <= tolerance * scale)
+            || ibool(diff < tolerance * tolerance);
     }
 
 

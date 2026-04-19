@@ -1352,7 +1352,7 @@ namespace QuantLib {
             }) / (1.-percProb);
 
     /* test:?
-        return std::inner_product(integrESFPartition.begin(), 
+        return aadcstd::inner_product(integrESFPartition.begin(),
         integrESFPartition.end(), remainingNotionals_.begin(), 0.);
     */        
 

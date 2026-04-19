@@ -104,7 +104,7 @@ namespace QuantLib {
     }
 
     Real Basket::notional() const {
-        return std::accumulate(notionals_.begin(), notionals_.end(), Real(0.0));
+        return aadcstd::accumulate(notionals_.begin(), notionals_.end(), Real(0.0));
     }
 
     vector<Real> Basket::probabilities(const Date& d) const {

@@ -489,7 +489,7 @@ namespace QuantLib {
                 losses.end())) / static_cast<Real>(nSims_);
 
         return ( perctlInf * (1.-percent-probOverQ) +//<-correction term
-            std::accumulate(losses.begin() + position, losses.end(), 
+            aadcstd::accumulate(losses.begin() + position, losses.end(),
 			    Real(0.))/nSims_
                 )/(1.-percent);
 
@@ -506,7 +506,7 @@ namespace QuantLib {
         // notice if the sample is flat at the end this might be zero
         Size pointsOverVal = nSims_ - std::distance(itPastPerc, losses.end());
         return pointsOverVal == 0 ? 0. :
-            std::accumulate(itPastPerc, losses.end(), 0.) / pointsOverVal;
+            aadcstd::accumulate(itPastPerc, losses.end(), 0.) / pointsOverVal;
         */
 
         /* For the definition of ESF see for instance: 'Quantitative Risk

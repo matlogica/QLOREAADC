@@ -148,11 +148,26 @@ namespace QuantLib {
         }
       protected:
         void checkRange(Real x, bool extrapolate) const {
+#ifdef AADC_QL
+            // AADC_ASSERT registers the check on the tape: validated at recording time
+            // and at every forward replay with per-lane x. Stays correct across AVX lanes.
+            // Uses a simple min-tolerance/max+tolerance bound (no close() call) to avoid
+            // nested ibool compositions that trigger passive conversions.
+            if (!extrapolate && !allowsExtrapolation()) {
+                const Real tol = Real(42.0 * QL_EPSILON)
+                    * std::max(std::fabs(impl_->xMin()), std::fabs(impl_->xMax()));
+                AADC_ASSERT(x >= impl_->xMin() - tol,
+                            "interpolation range: x below xMin");
+                AADC_ASSERT(x <= impl_->xMax() + tol,
+                            "interpolation range: x above xMax");
+            }
+#else
             QL_REQUIRE(extrapolate || allowsExtrapolation() ||
                        impl_->isInRange(x),
                        "interpolation range is ["
                        << impl_->xMin() << ", " << impl_->xMax()
                        << "]: extrapolation at " << x << " not allowed");
+#endif
         }
     };
 

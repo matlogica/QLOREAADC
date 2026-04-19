@@ -156,7 +156,7 @@ namespace QuantLib {
                 basket_->remainingProbabilities(d);//use remaining basket
             const std::vector<Real> remainingNots = 
                 basket_->remainingNotionals(d);
-            return std::inner_product(probs.begin(), probs.end(), 
+            return aadcstd::inner_product(probs.begin(), probs.end(),
                 remainingNots.begin(), Real(0.)) / basket_->remainingNotional(d);
         }
 

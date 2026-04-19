@@ -53,8 +53,8 @@ namespace QuantLib {
                 std::vector<Probability> probsTriggering =
                     arguments_.basket->probsBeingNthEvent(arguments_.ntdOrder, 
                         d);
-                Probability defaultProb = 
-                    std::accumulate(probsTriggering.begin(), 
+                Probability defaultProb =
+                    aadcstd::accumulate(probsTriggering.begin(),
                     probsTriggering.end(), Real(0.));
                 // OVERKILL???? 1-probAtLeastNEvents is enough
 
@@ -82,7 +82,7 @@ namespace QuantLib {
                     arguments_.basket->probsBeingNthEvent(arguments_.ntdOrder, 
                     ///////REDUNDANT?
                         d0);
-                Probability defProb0 = std::accumulate(probsTriggering.begin(), 
+                Probability defProb0 = aadcstd::accumulate(probsTriggering.begin(),
                 ///OVERKILL????
                     probsTriggering.end(), Real(0.));
 */

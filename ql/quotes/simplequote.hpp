@@ -66,12 +66,12 @@ namespace QuantLib {
     }
 
     inline bool SimpleQuote::isValid() const {
-        return value_!=Null<Real>();
+        return AAD_PASSIVE_SAFE(value_) != Null<double>();
     }
 
     inline Real SimpleQuote::setValue(Real value) {
         Real diff = value-value_;
-        if (diff != 0.0) {
+        if (AAD_isRecording() || AAD_PASSIVE(diff != 0.0)) {
             value_ = value;
             notifyObservers();
         }

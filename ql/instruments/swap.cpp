@@ -132,7 +132,7 @@ namespace QuantLib {
                                                     Null<DiscountFactor>());
         }
 
-        if (results->npvDateDiscount != Null<DiscountFactor>()) {
+        if (results->npvDateDiscount != Null<Real>()) {
             npvDateDiscount_ = results->npvDateDiscount;
         } else {
             npvDateDiscount_ = Null<DiscountFactor>();

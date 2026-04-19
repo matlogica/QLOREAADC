@@ -38,13 +38,13 @@ namespace QuantLib {
 
         for (auto& currentBasi : currentBasis_) {
             Real innerProd =
-                std::inner_product(newVector_.begin(), newVector_.end(), currentBasi.begin(), Real(0.0));
+                aadcstd::inner_product(newVector_.begin(), newVector_.end(), currentBasi.begin(), Real(0.0));
 
             for (Size k=0; k<euclideanDimension_; ++k)
                 newVector_[k] -= innerProd * currentBasi[k];
         }
 
-        Real norm = std::sqrt(std::inner_product(newVector_.begin(),
+        Real norm = std::sqrt(aadcstd::inner_product(newVector_.begin(),
             newVector_.end(),
             newVector_.begin(), Real(0.0)));
 
