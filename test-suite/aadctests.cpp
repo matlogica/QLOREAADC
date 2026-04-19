@@ -47,6 +47,7 @@ inline Real createCurveAndPrice(const std::vector<Real>& mr) {
 
     BOOST_CHECK(mr.size() == 10);
 
+    SavedSettings backup;
     Calendar calendar;
     Natural settlementDays;
     ext::shared_ptr<YieldTermStructure> termStructure;
@@ -387,6 +388,7 @@ BOOST_AUTO_TEST_CASE(YieldCurveDFMarking) {
     // Test that YieldTermStructure::discount(Date) registers DFs as AADC inputs
     // when task is AADCTaskIncrementalPricing and curveId is set.
 
+    SavedSettings backup;
     using namespace aadc;
     typedef __m256d mmType;
 

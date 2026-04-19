@@ -85,6 +85,7 @@ Array simulateStep(const ext::shared_ptr<HestonSLVProcess>& process,
 BOOST_AUTO_TEST_CASE(EvolveOneStep_FlatLeverage_BaselineValues) {
     BOOST_TEST_MESSAGE("Testing HestonSLVProcess::evolve() flat leverage baseline values...");
 
+    SavedSettings backup;
     SLVParams p;
     auto process = makeProcess(p);
 
@@ -108,6 +109,7 @@ BOOST_AUTO_TEST_CASE(EvolveOneStep_FlatLeverage_BaselineValues) {
 BOOST_AUTO_TEST_CASE(EvolveOneStep_Recording_NoPassiveWarnings) {
     BOOST_TEST_MESSAGE("Testing HestonSLVProcess::evolve() AADC recording with flat leverage...");
 
+    SavedSettings backup;
     typedef __m256d mmType;
     auto kernel = std::make_shared<AADCFunctions<mmType>>();
 
@@ -173,6 +175,7 @@ BOOST_AUTO_TEST_CASE(EvolveMultipleSteps_VsNativeReference) {
     // We run without recording (pauseRecording) to get the "native" equivalent,
     // then with recording to get the AADC path. Both should match exactly.
 
+    SavedSettings backup;
     SLVParams p;
     auto process = makeProcess(p);
 
@@ -314,6 +317,7 @@ BOOST_AUTO_TEST_CASE(FixedLocalVolSurface_ConstantExtrapolation_Branchless) {
 
     // Build a FixedLocalVolSurface: narrow strike grid, so runtime paths can exit
     // the grid and must be clamped by ConstantExtrapolation.
+    SavedSettings backup;
     Date today(5, April, 2026);
     Settings::instance().evaluationDate() = today;
 

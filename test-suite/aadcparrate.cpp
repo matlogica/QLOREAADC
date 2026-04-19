@@ -124,6 +124,7 @@ struct CurveSetup {
 BOOST_AUTO_TEST_CASE(ParRateSensitivity_5Y) {
     BOOST_TEST_MESSAGE("Testing par rate sensitivity: d(5Y_par)/d(input_rates) via AADC...");
 
+    SavedSettings backup;
     typedef __m256d mmType;
     auto kernel = std::make_shared<AADCFunctions<mmType>>();
 
@@ -247,6 +248,7 @@ BOOST_AUTO_TEST_CASE(ParRateSensitivity_5Y) {
 BOOST_AUTO_TEST_CASE(ParRateSensitivity_MultiTenor) {
     BOOST_TEST_MESSAGE("Testing par rate sensitivities for multiple output tenors...");
 
+    SavedSettings backup;
     typedef __m256d mmType;
     auto kernel = std::make_shared<AADCFunctions<mmType>>();
 
