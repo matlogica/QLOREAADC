@@ -108,6 +108,7 @@ namespace QuantLib {
                         << Integer(comp) << ")");
             }
         }
+        r = iIf(compound==1.0, Real(0.0), r);
         return InterestRate(r, resultDC, comp, freq);
     }
 

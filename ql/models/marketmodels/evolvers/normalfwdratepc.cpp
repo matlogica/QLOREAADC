@@ -60,7 +60,7 @@ namespace QuantLib {
             /*
             for (Size k=0; k<numberOfRates_; ++k) {
                 Real variance =
-                    std::inner_product(A.row_begin(k), A.row_end(k),
+                    aadcstd::inner_product(A.row_begin(k), A.row_end(k),
                                        A.row_begin(k), 0.0);
             }
             */

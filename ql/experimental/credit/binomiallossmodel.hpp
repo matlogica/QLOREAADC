@@ -167,8 +167,8 @@ namespace QuantLib {
         std::transform(fractionalEL.begin(), fractionalEL.end(), 
             bsktNots.begin(), std::back_inserter(lgdsLeft), 
             std::multiplies<>());
-        Real avgLgd = 
-            std::accumulate(lgdsLeft.begin(), lgdsLeft.end(), Real(0.)) /
+        Real avgLgd =
+            aadcstd::accumulate(lgdsLeft.begin(), lgdsLeft.end(), Real(0.)) /
                 bsktSize;
 
         std::vector<Probability> condDefProb(bsktSize, 0.);
@@ -258,13 +258,13 @@ namespace QuantLib {
             1-RR_i
         */
         std::vector<Real> fractionalEL = expConditionalLgd(d, mktFctrs);
-        Real notBskt = std::accumulate(reminingNots.begin(), 
+        Real notBskt = aadcstd::accumulate(reminingNots.begin(),
                                        reminingNots.end(), Real(0.));
         std::vector<Real> lgdsLeft;
         std::transform(fractionalEL.begin(), fractionalEL.end(), 
                        reminingNots.begin(), std::back_inserter(lgdsLeft),
                        std::multiplies<>());
-        return std::accumulate(lgdsLeft.begin(), lgdsLeft.end(), Real(0.)) 
+        return aadcstd::accumulate(lgdsLeft.begin(), lgdsLeft.end(), Real(0.))
             / (bsktSize*notBskt);
     }
 

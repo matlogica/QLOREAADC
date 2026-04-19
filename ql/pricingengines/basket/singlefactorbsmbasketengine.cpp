@@ -165,7 +165,7 @@ namespace QuantLib {
                 [](Real x) -> bool { return close_enough(x, 0.0); }
             )) {
             results_.value = dr0*payoff->operator()(
-                std::accumulate(fwdBasket.begin(), fwdBasket.end(), Real(0.0)));
+                aadcstd::accumulate(fwdBasket.begin(), fwdBasket.end(), Real(0.0)));
         }
         else {
             const Real d = -detail::SumExponentialsRootSolver(

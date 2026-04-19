@@ -152,7 +152,7 @@ namespace QuantLib {
             Size iName,
             const std::vector<Real>& m) const {
             Real sumMs =
-                std::inner_product(factorWeights_[iName].begin(),
+                aadcstd::inner_product(factorWeights_[iName].begin(),
                     factorWeights_[iName].end(), m.begin(), Real(0.));
             Real res = cumulativeZ((invCumYProb - sumMs) /
                     idiosyncFctrs_[iName] );

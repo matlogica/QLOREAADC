@@ -52,7 +52,7 @@ namespace QuantLib {
 
             const std::vector<Size>& coordinates = iter.coordinates();
             const Size newIndex =
-                  std::inner_product(coordinates.begin(), coordinates.end(),
+                  aadcstd::inner_product(coordinates.begin(), coordinates.end(),
                                      newSpacing.begin(), Size(0));
             reverseIndex_[newIndex] = i;
         }

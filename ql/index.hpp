@@ -31,6 +31,10 @@
 #include <ql/math/comparison.hpp>
 #include <ql/patterns/observable.hpp>
 #include <ql/time/calendar.hpp>
+#include <ql/settings.hpp>
+#ifdef AADC_QL
+#include <ql/AADCTask.hpp>
+#endif
 
 namespace QuantLib {
 
@@ -130,7 +134,35 @@ namespace QuantLib {
 
     inline Real Index::pastFixing(const Date& fixingDate) const {
         QL_REQUIRE(isValidFixingDate(fixingDate), fixingDate << " is not a valid fixing date");
-        return timeSeries()[fixingDate];
+        Real result = timeSeries()[fixingDate];
+
+#ifdef AADC_QL
+        if (idouble::isRecording()) {
+            auto& registry = AADCKernelInputOutputRegistryInstance();
+            if (registry.task == AADCTaskIncrementalPricing) {
+                Date today = Settings::instance().evaluationDate();
+                if (fixingDate == today) {
+                    auto key = std::make_pair(std::string("Fixing/") + name(),
+                                              static_cast<int>(fixingDate.serialNumber()));
+                    auto it = registry.input_index.find(key);
+                    if (it == registry.input_index.end()) {
+                        size_t idx = registry.input_idoubles.size();
+                        registry.input_idoubles.push_back(result);
+                        auto arg = registry.input_idoubles.back().markAsInput();
+                        registry.input_index[key] = idx;
+                        registry.inputs.push_back({key.first + "/" + std::to_string(fixingDate.serialNumber()), arg});
+                        registry.input_values.push_back(result.val);  // metadata only
+                        registry.input_times.push_back(0.0);
+                        registry.input_types.push_back(AADCInputFixing);
+                        result = registry.input_idoubles.back();
+                    } else {
+                        result = registry.input_idoubles[it->second];
+                    }
+                }
+            }
+        }
+#endif
+        return result;
     }
 
     inline void Index::update() {

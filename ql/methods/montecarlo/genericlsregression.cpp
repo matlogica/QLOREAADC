@@ -78,7 +78,7 @@ namespace QuantLib {
                     Real continuationValue =
                         exerciseData[j].cumulatedCashFlows;
                     Real estimatedContinuationValue =
-                        std::inner_product(
+                        aadcstd::inner_product(
                                  exerciseData[j].values.begin(),
                                  exerciseData[j].values.end(),
                                  alphas.begin(),

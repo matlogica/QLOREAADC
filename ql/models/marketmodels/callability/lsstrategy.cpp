@@ -126,7 +126,7 @@ namespace QuantLib {
 
         const std::vector<Real>& alphas = basisCoefficients_[exerciseIndex];
         Real continuationValue =
-            std::inner_product(alphas.begin(), alphas.end(),
+            aadcstd::inner_product(alphas.begin(), alphas.end(),
                                basisValues_[exerciseIndex].begin(),
                                controlValue);
 

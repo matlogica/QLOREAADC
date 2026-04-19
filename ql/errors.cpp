@@ -98,5 +98,13 @@ namespace QuantLib {
     }
 
     const char* Error::what() const noexcept { return message_->c_str(); }
+
+#ifdef AADC_QL
+    // Helper for AADC_USER_ASSERT override in types.hpp — throws QuantLib::Error
+    // so AADC_ASSERT failures are caught by QL code that catches QuantLib::Error.
+    void AADC_QL_throw_error(const char* file, long line, const std::string& msg) {
+        throw Error(file, line, "(aadc_assert)", msg);
+    }
+#endif
 }
 

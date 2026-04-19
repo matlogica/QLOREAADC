@@ -614,14 +614,7 @@ namespace QuantLib {
                             case CubicInterpolation::Kruger:
                                 // intermediate points
                                 for (Size i=1; i<n_-1; ++i) {
-                                    if (S_[i-1]*S_[i]<0.0)
-                                        // slope changes sign at point
-                                        tmp_[i] = 0.0;
-                                    else
-                                        // slope will be between the slopes of the adjacent
-                                        // straight lines and should approach zero if the
-                                        // slope of either line approaches zero
-                                        tmp_[i] = 2.0/(1.0/S_[i-1]+1.0/S_[i]);
+                                    tmp_[i] = iIf(S_[i-1]*S_[i]<0.0, Real(0.0), 2.0/(1.0/S_[i-1]+1.0/S_[i]));
                                 }
                                 // end points
                                 tmp_[0] = (3.0*S_[0]-tmp_[1])/2.0;
@@ -675,25 +668,21 @@ namespace QuantLib {
                     Real pm, pu, pd, M;
                     for (Size i=0; i<n_; ++i) {
                         if (i==0) {
-                            if (tmp_[i]*S_[0]>0.0) {
-                                correction = tmp_[i]/std::fabs(tmp_[i]) *
-                                    std::min<Real>(std::fabs(tmp_[i]),
-                                                   std::fabs(3.0*S_[0]));
-                            } else {
-                                correction = 0.0;
-                            }
+                            correction = iIf(tmp_[i]*S_[0]>0.0,
+                                tmp_[i]/std::fabs(tmp_[i]) *
+                                    aadc::min<Real>(std::fabs(tmp_[i]),
+                                                   std::fabs(3.0*S_[0])),
+                                Real(0.0));
                             if (correction!=tmp_[i]) {
                                 tmp_[i] = correction;
                                 monotonicityAdjustments_[i] = true;
                             }
                         } else if (i==n_-1) {
-                            if (tmp_[i]*S_[n_-2]>0.0) {
-                                correction = tmp_[i]/std::fabs(tmp_[i]) *
-                                    std::min<Real>(std::fabs(tmp_[i]),
-                                                   std::fabs(3.0*S_[n_-2]));
-                            } else {
-                                correction = 0.0;
-                            }
+                            correction = iIf(tmp_[i]*S_[n_-2]>0.0,
+                                tmp_[i]/std::fabs(tmp_[i]) *
+                                    aadc::min<Real>(std::fabs(tmp_[i]),
+                                                   std::fabs(3.0*S_[n_-2])),
+                                Real(0.0));
                             if (correction!=tmp_[i]) {
                                 tmp_[i] = correction;
                                 monotonicityAdjustments_[i] = true;
@@ -701,38 +690,36 @@ namespace QuantLib {
                         } else {
                             pm=(S_[i-1]*dx_[i]+S_[i]*dx_[i-1])/
                                 (dx_[i-1]+dx_[i]);
-                            M = 3.0 * std::min({
-                                    std::fabs(S_[i-1]),
-                                    std::fabs(S_[i]),
-                                    std::fabs(pm)
-                                });
+                            M = 3.0 * aadc::min(aadc::min(std::fabs(S_[i-1]),
+                                                            std::fabs(S_[i])),
+                                                   std::fabs(pm));
                             if (i>1) {
-                                if ((S_[i-1]-S_[i-2])*(S_[i]-S_[i-1])>0.0) {
-                                    pd=(S_[i-1]*(2.0*dx_[i-1]+dx_[i-2])
-                                        -S_[i-2]*dx_[i-1])/
-                                        (dx_[i-2]+dx_[i-1]);
-                                    if (pm*pd>0.0 && pm*(S_[i-1]-S_[i-2])>0.0) {
-                                        M = std::max<Real>(M, 1.5*std::min(
-                                                std::fabs(pm),std::fabs(pd)));
-                                    }
-                                }
+                                using namespace aadcBoolOps;
+                                ibool cond = (S_[i-1]-S_[i-2])*(S_[i]-S_[i-1])>0.0;
+                                pd=(S_[i-1]*(2.0*dx_[i-1]+dx_[i-2])
+                                    -S_[i-2]*dx_[i-1])/
+                                    (dx_[i-2]+dx_[i-1]);
+                                pd = iIf(cond, pd, Real(0.0));
+                                M = iIf(cond && (pm*pd>0.0) && (pm*(S_[i-1]-S_[i-2])>0.0),
+                                    aadc::max<Real>(M, 1.5*aadc::min(
+                                            std::fabs(pm),std::fabs(pd))),
+                                    M);
                             }
                             if (i<n_-2) {
-                                if ((S_[i]-S_[i-1])*(S_[i+1]-S_[i])>0.0) {
-                                    pu=(S_[i]*(2.0*dx_[i]+dx_[i+1])-S_[i+1]*dx_[i])/
-                                        (dx_[i]+dx_[i+1]);
-                                    if (pm*pu>0.0 && -pm*(S_[i]-S_[i-1])>0.0) {
-                                        M = std::max<Real>(M, 1.5*std::min(
-                                                std::fabs(pm),std::fabs(pu)));
-                                    }
-                                }
+                                using namespace aadcBoolOps;
+                                ibool cond = (S_[i]-S_[i-1])*(S_[i+1]-S_[i])>0.0;
+                                pu=(S_[i]*(2.0*dx_[i]+dx_[i+1])-S_[i+1]*dx_[i])/
+                                    (dx_[i]+dx_[i+1]);
+                                pu = iIf(cond, pu, Real(0.0));
+                                M = iIf(cond && (pm*pu>0.0) && (-pm*(S_[i]-S_[i-1])>0.0),
+                                    aadc::max<Real>(M, 1.5*aadc::min(
+                                            std::fabs(pm),std::fabs(pu))),
+                                    M);
                             }
-                            if (tmp_[i]*pm>0.0) {
-                                correction = tmp_[i]/std::fabs(tmp_[i]) *
-                                    std::min(std::fabs(tmp_[i]), M);
-                            } else {
-                                correction = 0.0;
-                            }
+                            correction = iIf(tmp_[i]*pm>0.0,
+                                tmp_[i]/std::fabs(tmp_[i]) *
+                                    aadc::min(std::fabs(tmp_[i]), M),
+                                Real(0.0));
                             if (correction!=tmp_[i]) {
                                 tmp_[i] = correction;
                                 monotonicityAdjustments_[i] = true;

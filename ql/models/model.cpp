@@ -108,7 +108,19 @@ namespace QuantLib {
         shortRateEndCriteria_ = method.minimize(prob, endCriteria);
         Array result(prob.currentValue());
         setParams(proj.include(result));
-        problemValues_ = prob.values(result);
+        // Pause recording for diagnostic prob.values() call —
+        // this must not create main-tape operations that would
+        // bypass the IFT sub-block's adjoint pathway.
+#ifdef AADC_QL
+        if (idouble::isRecording()) {
+            idouble::pauseRecording();
+            problemValues_ = prob.values(result);
+            idouble::resumeRecording();
+        } else
+#endif
+        {
+            problemValues_ = prob.values(result);
+        }
         functionEvaluation_ = prob.functionEvaluation();
 
         notifyObservers();

@@ -21,6 +21,10 @@
 
 #include <ql/indexes/interestrateindex.hpp>
 #include <ql/settings.hpp>
+#ifdef AADC_QL
+#include <ql/AADCTask.hpp>
+#include <aadc/ibool.h>
+#endif
 #include <sstream>
 #include <utility>
 
@@ -83,12 +87,9 @@ namespace QuantLib {
         }
 
         try {
-            // might have been fixed
-            Rate result = pastFixing(fixingDate);
-            if (result!=Null<Real>())
-                return result;
-            else
-                ;   // fall through and forecast
+            Rate pastResult = pastFixing(fixingDate);
+            Rate forecastResult = forecastFixing(fixingDate);
+            return iIf(QLBool(pastResult != Null<Real>()), pastResult, forecastResult);
         } catch (Error&) {
                 ;   // fall through and forecast
         }

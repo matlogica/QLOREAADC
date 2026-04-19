@@ -31,6 +31,10 @@
 #include <ql/quote.hpp>
 #include <vector>
 
+#ifdef AADC_QL
+#include <ql/AADCTask.hpp>
+#endif
+
 namespace QuantLib {
 
     class MultiCurveBootstrapContributor;
@@ -159,6 +163,15 @@ namespace QuantLib {
         void update() override;
         //@}
 
+#ifdef AADC_QL
+        //! \name AADC curve identification
+        //@{
+        void setCurveId(const std::string& id) { curveId_ = id; }
+        const std::string& curveId() const { return curveId_; }
+        //@}
+#endif
+
+
       protected:
         /*! \name Calculations
 
@@ -180,6 +193,9 @@ namespace QuantLib {
         std::vector<Time> jumpTimes_;
         Size nJumps_ = 0;
         Date latestReference_;
+#ifdef AADC_QL
+        std::string curveId_;
+#endif
     };
 
     // inline definitions
@@ -187,7 +203,20 @@ namespace QuantLib {
     inline
     DiscountFactor YieldTermStructure::discount(const Date& d,
                                                 bool extrapolate) const {
-        return discount(timeFromReference(d), extrapolate);
+        DiscountFactor df = discount(timeFromReference(d), extrapolate);
+#ifdef AADC_QL
+        if (idouble::isRecording()) {
+            auto& registry = AADCKernelInputOutputRegistryInstance();
+            if (registry.task == AADCTaskIncrementalPricing) {
+                if (!curveId_.empty()) {
+                    std::string key = curveId_ + "/" + std::to_string(d.serialNumber());
+                    df = aadcRegisterMarketInput(df, key, AADCInputDiscountFactor,
+                                                 timeFromReference(d).val);  // time is metadata
+                }
+            }
+        }
+#endif
+        return df;
     }
 
     inline

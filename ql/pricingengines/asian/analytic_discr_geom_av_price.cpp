@@ -86,7 +86,7 @@ namespace QuantLib {
         Real pastWeight   = pastFixings/N;
         Real futureWeight = 1.0-pastWeight;
 
-        Time timeSum = std::accumulate(fixingTimes.begin(),
+        Time timeSum = aadcstd::accumulate(fixingTimes.begin(),
                                        fixingTimes.end(), Real(0.0));
 
         Volatility vola = process_->blackVolatility()->blackVol(

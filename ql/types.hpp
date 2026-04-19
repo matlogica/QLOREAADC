@@ -39,8 +39,27 @@
 #include <aadc/aadc_std_type_traits.h>
 #include <aadc/ibool.h>
 #include <aadc/icomplex.h>
+
+// Override AADC_USER_ASSERT so AADC_ASSERT throws QuantLib::Error instead of
+// std::runtime_error. QL tests catch QuantLib::Error specifically.
+// Forward-declare the helper here (ql/errors.hpp includes types.hpp, so we can't include it).
+namespace QuantLib {
+    class Error;
+    void AADC_QL_throw_error(const char* file, long line, const std::string& msg);
+}
+#define AADC_USER_ASSERT(cond, msg) \
+    do { \
+        if (!(cond)) { \
+            std::ostringstream _aadc_ql_msg; \
+            _aadc_ql_msg << msg; \
+            ::QuantLib::AADC_QL_throw_error(__FILE__, __LINE__, _aadc_ql_msg.str()); \
+        } \
+    } while(0)
+
+#include <aadc/errors.h>
 #include <aadc/aadc_std_vector.h>
 #include <numeric>
+#include <sstream>
 
 typedef idouble Real; // define it globally
 typedef ibool QLBool; // define it globally
@@ -180,7 +199,7 @@ typedef double pReal; // passive Real
     template<>
     inline bool AADC_QL_REQUIRE_HELPER<ibool>(const ibool& c) {
       if (!idouble::isRecording()) {
-        return bool(AAD_PASSIVE(c));
+        return AAD_PASSIVE_SAFE(c);
       }
       if (CAAD_iBoolVarIsRandom(&c.val)) {
         return true;
@@ -196,6 +215,7 @@ typedef double pReal; // passive Real
     #define aadcboost boost
     #define AAD_PASSIVE(x) (x)
     #define AAD_PASSIVE_PTR(x) (x)
+    #define AAD_PASSIVE_SAFE(x) (x)
 
     typedef Real Real_Disambiguate; // used during AADC conversion script
 

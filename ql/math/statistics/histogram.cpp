@@ -149,7 +149,7 @@ namespace QuantLib {
             // or ensure they're sorted if given
             std::sort(breaks_.begin(), breaks_.end());
             auto end = std::unique(breaks_.begin(), breaks_.end(),
-                                   static_cast<bool (*)(Real, Real)>(close_enough));
+                                   [](Real a, Real b) { return bool(close_enough(a, b)); });
             breaks_.resize(end - breaks_.begin());
         }
 

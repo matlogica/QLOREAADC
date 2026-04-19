@@ -183,8 +183,8 @@ namespace QuantLib {
         Size iName, 
         const std::vector<Real>& m) const 
     {
-        Real sumMs = 
-            std::inner_product(this->factorWeights_[iName].begin(), 
+        Real sumMs =
+            aadcstd::inner_product(this->factorWeights_[iName].begin(),
                                this->factorWeights_[iName].end(), m.begin(), Real(0.));
         Real res = this->cumulativeZ((invCumYProb - sumMs) / 
                 this->idiosyncFctrs_[iName] );
@@ -235,10 +235,10 @@ namespace QuantLib {
         const std::vector<std::vector<Real> >& fctrs_ = factorWeights();
         //Size iRR = iName + basket_->size();// should be live pool
         const Real sumMs =
-          std::inner_product(fctrs_[iName].begin(), fctrs_[iName].end(), 
+          aadcstd::inner_product(fctrs_[iName].begin(), fctrs_[iName].end(),
               mktFactors.begin(), Real(0.));
-        const Real sumBetaLoss = 
-          std::inner_product(fctrs_[iName + numNames_].begin(),
+        const Real sumBetaLoss =
+          aadcstd::inner_product(fctrs_[iName + numNames_].begin(),
               fctrs_[iName + numNames_].end(),
               fctrs_[iName + numNames_].begin(), 
               Real(0.));

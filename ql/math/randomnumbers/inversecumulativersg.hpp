@@ -88,6 +88,11 @@ namespace QuantLib {
         x_.weight = sample.weight;
         for (Size i = 0; i < dimension_; i++) {
             x_.value[i] = ICD_(sample.value[i]);
+#ifdef AADC_QL
+            if (Real::isRecording()) {
+                x_.value[i] = aadc::markVariableAsRandomInput<Real>(x_.value[i].val);
+            }
+#endif
         }
         return x_;
     }

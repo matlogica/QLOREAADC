@@ -33,7 +33,7 @@ namespace QuantLib {
         std::sort(criticalPoints_.begin(), criticalPoints_.end());
         auto end =
             std::unique(criticalPoints_.begin(), criticalPoints_.end(),
-                        static_cast<bool (*)(Real, Real)>(close_enough));
+                        [](Real a, Real b) { return bool(close_enough(a, b)); });
         criticalPoints_.resize(end - criticalPoints_.begin());
     }
 

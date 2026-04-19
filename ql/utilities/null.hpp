@@ -76,14 +76,33 @@ namespace QuantLib {
     };
 
     #ifdef AADC_QL
-    inline bool operator!=(const Real& x, const Null<Real>&) {
-        return x.val != Real(Null<Real>()).val;
-    }
+    // BigNatural overload (Real overloads provided by the level2 block below).
     inline bool operator!=(const QuantLib::BigNatural& x, const Null<Real>&) {
         return x != Real(Null<Real>()).val;
     }
     #endif
 
+    #endif
+
+    // AADC: Null<Real> comparison operators returning plain bool.
+    // Without these, Real == Null<Real>() returns ibool (via idouble::operator==),
+    // which triggers stochastic ibool→bool conversions in structural Null checks.
+    // Uses idouble& (not Real&) to avoid matching non-Real types like BigNatural.
+    #ifdef AADC_QL
+    #ifndef QL_NULL_AS_FUNCTIONS
+    inline bool operator==(const idouble& x, const Null<Real>&) {
+        return x.val == (std::numeric_limits<float>::max)();
+    }
+    inline bool operator==(const Null<Real>&, const idouble& x) {
+        return x.val == (std::numeric_limits<float>::max)();
+    }
+    inline bool operator!=(const idouble& x, const Null<Real>&) {
+        return x.val != (std::numeric_limits<float>::max)();
+    }
+    inline bool operator!=(const Null<Real>&, const idouble& x) {
+        return x.val != (std::numeric_limits<float>::max)();
+    }
+    #endif
     #endif
 
 }

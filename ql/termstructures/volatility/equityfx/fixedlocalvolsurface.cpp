@@ -132,30 +132,40 @@ namespace QuantLib {
         const Size idx = std::distance(times_.begin(),
             std::lower_bound(times_.begin(), times_.end(), t));
 
+        // Strike-grid degeneracy is structural (depends only on input matrix shape),
+        // not on the stochastic strike — safe to use passive branch once per time index.
+        const bool strikeGridNondegenerate_idx =
+            AAD_PASSIVE_SAFE(strikes_[idx]->front()) < AAD_PASSIVE_SAFE(strikes_[idx]->back());
+
         if (close_enough(t, times_[idx])) {
-            if (strikes_[idx]->front() < strikes_[idx]->back())
+            if (strikeGridNondegenerate_idx)
                 return localVolInterpol_[idx](strike, true);
             else
                 return (*localVolMatrix_)[localVolMatrix_->rows()/2][idx];
         }
         else {
+            // Branchless clamping for stochastic strike: iIf maps each lane to the
+            // in-grid value when strike is outside. Matches native ConstantExtrapolation
+            // behavior per-lane regardless of which lanes exit the grid.
             Real earlierStrike = strike, laterStrike = strike;
             if (lowerExtrapolation_ == ConstantExtrapolation) {
-                if (strike < strikes_[idx-1]->front())
-                    earlierStrike = strikes_[idx-1]->front();
-                if (strike < strikes_[idx]->front())
-                    laterStrike = strikes_[idx]->front();
+                const Real low1 = strikes_[idx-1]->front();
+                const Real low2 = strikes_[idx]->front();
+                earlierStrike = iIf(earlierStrike < low1, low1, earlierStrike);
+                laterStrike   = iIf(laterStrike   < low2, low2, laterStrike);
+            }
+            if (upperExtrapolation_ == ConstantExtrapolation) {
+                const Real hi1 = strikes_[idx-1]->back();
+                const Real hi2 = strikes_[idx]->back();
+                earlierStrike = iIf(earlierStrike > hi1, hi1, earlierStrike);
+                laterStrike   = iIf(laterStrike   > hi2, hi2, laterStrike);
             }
 
-            if (upperExtrapolation_ == ConstantExtrapolation) {
-                if (strike > strikes_[idx-1]->back())
-                    earlierStrike = strikes_[idx-1]->back();
-                if (strike > strikes_[idx]->back())
-                    laterStrike = strikes_[idx]->back();
-            }
+            const bool strikeGridNondegenerate_prev =
+                AAD_PASSIVE_SAFE(strikes_[idx-1]->front()) < AAD_PASSIVE_SAFE(strikes_[idx-1]->back());
 
             const Real earlyVol =
-                (strikes_[idx-1]->front() < strikes_[idx-1]->back())
+                strikeGridNondegenerate_prev
                 ? localVolInterpol_[idx-1](earlierStrike, true)
                 : (*localVolMatrix_)[localVolMatrix_->rows()/2][idx-1];
             const Real laterVol = localVolInterpol_[idx](laterStrike, true);

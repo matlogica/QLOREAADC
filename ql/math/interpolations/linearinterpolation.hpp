@@ -28,6 +28,11 @@
 #include <ql/math/interpolation.hpp>
 #include <vector>
 
+#ifdef AADC_QL
+#include <aadc/iint.h>
+#include <aadc/aadc_algorithm.h>
+#endif
+
 namespace QuantLib {
 
     namespace detail {
@@ -77,15 +82,40 @@ namespace QuantLib {
                                                  Linear::requiredPoints),
               primitiveConst_(xEnd-xBegin), s_(xEnd-xBegin) {}
             void update() override {
+                const Size n = Size(this->xEnd_-this->xBegin_);
                 primitiveConst_[0] = 0.0;
-                for (Size i=1; i<Size(this->xEnd_-this->xBegin_); ++i) {
+                for (Size i=1; i<n; ++i) {
                     Real dx = this->xBegin_[i]-this->xBegin_[i-1];
                     s_[i-1] = (Real(this->yBegin_[i])-Real(this->yBegin_[i-1]))/dx;
                     primitiveConst_[i] = primitiveConst_[i-1]
                         + dx*(this->yBegin_[i-1] +0.5*dx*s_[i-1]);
                 }
+#ifdef AADC_QL
+                // Cache x and y as contiguous vectors so aadc::randomLowerBoundLinearSearch
+                // and aadcArrayOps::get can be used for branchless lookup with stochastic x.
+                xCache_.assign(this->xBegin_, this->xEnd_);
+                yCache_.assign(this->yBegin_, this->yBegin_ + n);
+#endif
             }
             Real value(Real x) const override {
+#ifdef AADC_QL
+                // Branchless path for stochastic x: uses aadc::randomLowerBoundLinearSearch
+                // for cell selection, aadcArrayOps::get for coefficient lookup by iint index.
+                // Ensures correct per-lane results in AVX-vectorised AADC recording.
+                // Always branchless during recording — caller may pass stochastic x.
+                if (idouble::isRecording()) {
+                    const int64_t ns = static_cast<int64_t>(xCache_.size()) - 1;
+                    iint idx = aadc::randomLowerBoundLinearSearch(xCache_, x);
+                    iint one(1), ns_iint(ns);
+                    idx = iIf(idx < one, one, idx);
+                    idx = iIf(idx > ns_iint, ns_iint, idx);
+                    idx = idx - one;
+                    idouble xi = aadcArrayOps::get(xCache_, idx);
+                    idouble yi = aadcArrayOps::get(yCache_, idx);
+                    idouble si = aadcArrayOps::get(s_,      idx);
+                    return yi + (x - xi) * si;
+                }
+#endif
                 Size i = this->locate(x);
                 return this->yBegin_[i] + (x-this->xBegin_[i])*s_[i];
             }
@@ -103,6 +133,9 @@ namespace QuantLib {
 
           private:
             std::vector<Real> primitiveConst_, s_;
+#ifdef AADC_QL
+            std::vector<Real> xCache_, yCache_;
+#endif
         };
 
     }

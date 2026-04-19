@@ -337,7 +337,7 @@ namespace QuantLib {
         Real latentVarValue(const std::vector<Real>& allFactors, 
                             Size iVar) const 
         {
-            return std::inner_product(factorWeights_[iVar].begin(), 
+            return aadcstd::inner_product(factorWeights_[iVar].begin(),
                 // systemic term:
                 factorWeights_[iVar].end(), allFactors.begin(),
                 // idiosyncratic term:
@@ -569,8 +569,8 @@ namespace QuantLib {
             // true for any normalized combination
             Real init = (iVar1 == iVar2 ? 
                 idiosyncFctrs_[iVar1] * idiosyncFctrs_[iVar1] : Real(0.));
-            return std::inner_product(factorWeights_[iVar1].begin(), 
-                factorWeights_[iVar1].end(), factorWeights_[iVar2].begin(), 
+            return aadcstd::inner_product(factorWeights_[iVar1].begin(),
+                factorWeights_[iVar1].end(), factorWeights_[iVar2].begin(),
                     init);
         }
         //! \name Integration facility interface
@@ -651,8 +651,8 @@ namespace QuantLib {
     {
         for(Size i=0; i<factorWeights.size(); i++) {
             idiosyncFctrs_.push_back(std::sqrt(1.-
-                    std::inner_product(factorWeights[i].begin(), 
-                factorWeights[i].end(), 
+                    aadcstd::inner_product(factorWeights[i].begin(),
+                factorWeights[i].end(),
                 factorWeights[i].begin(), Real(0.))));
             // while at it, check sizes are coherent:
             QL_REQUIRE(factorWeights[i].size() == nFactors_, 
