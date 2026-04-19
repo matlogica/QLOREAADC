@@ -145,7 +145,7 @@ namespace QuantLib {
       antitheticVariateCalibration_(
           // NOLINTNEXTLINE(readability-implicit-bool-conversion)
           antitheticVariateCalibration ? *antitheticVariateCalibration : antitheticVariate),
-      seedCalibration_(seedCalibration != Null<BigNatural>() ? seedCalibration :
+      seedCalibration_(seedCalibration != Null<Real>() ? seedCalibration :
                                                          (seed == 0 ? 0 : seed + 1768237423L)) {
         QL_REQUIRE(timeSteps != Null<Size>() ||
                    timeStepsPerYear != Null<Size>(),
