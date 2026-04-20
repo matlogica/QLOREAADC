@@ -1,3 +1,22 @@
+> # AADC-enabled QuantLib (ORE fork)
+>
+> This is an **AADC-converted version** of the QuantLib library shipped with
+> [ORE (Open Source Risk Engine)](https://github.com/OpenSourceRisk/Engine),
+> i.e. the [OpenSourceRisk QuantLib fork](https://github.com/OpenSourceRisk/QuantLib),
+> patched to compile with `Real = idouble` from
+> [Matlogica AADC](https://matlogica.com).
+>
+> When `AADC_QL` is defined, all `Real`-typed computation is recorded onto an
+> AADC tape and can be replayed for forward (price) / reverse (sensitivities)
+> sweeps in a single kernel — no finite-difference bumping. See the parent
+> [matlogica/aadc-valuation-worker-ore](https://github.com/matlogica/aadc-valuation-worker-ore)
+> repository for usage. Branches `*-aadc-level1` (Real=idouble compilation)
+> and `*-aadc-level2` (T0 infrastructure, branchless ops, AADC tests) layer
+> on top of the upstream ORE-QuantLib release tags.
+>
+> The original upstream README follows.
+>
+> ---
 
 # QuantLib: the free/open-source library for quantitative finance
 
