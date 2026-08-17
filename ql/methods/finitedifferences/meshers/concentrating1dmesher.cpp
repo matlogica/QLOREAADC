@@ -46,8 +46,12 @@ namespace QuantLib {
         QL_REQUIRE(end > start, "end must be larger than start");
 
         const Real cPoint = cPoints.first;
+        // NG port: name Real on the null branch. aadc-ng issue #249 makes
+        // `cPoints.second*(end - start)` deduce idoubleNGG while Null<Real>
+        // is its own class, so the two `?:` operands no longer have a common
+        // type. Converting the null arm to Real gives one.
         const Real density = cPoints.second == Null<Real>() ?
-            Null<Real>() : cPoints.second*(end - start);
+            Real(Null<Real>()) : Real(cPoints.second*(end - start));
 
         QL_REQUIRE(cPoint == Null<Real>() || (cPoint >= start && cPoint <= end),
             "cPoint must be between start and end");
