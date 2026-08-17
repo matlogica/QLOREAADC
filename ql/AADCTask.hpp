@@ -2,6 +2,7 @@
 
 #include <ql/types.hpp>
 #include <vector>
+#include <deque>
 #include <string>
 #include <map>
 #include <unordered_map>
@@ -69,8 +70,34 @@ enum AADCTask {
     std::vector<double> input_times;  // time-to-maturity for each DF (using curve's day count)
     std::vector<AADCMarketInputType> input_types; // type of each input (DF, Quote, Fixing)
 
-    // incremental pricing: owned idouble values for markAsInput
-    std::vector<idouble> input_idoubles;
+    // incremental pricing: owned idouble values for markAsInput.
+    //
+    // NG PORT — MUST BE ADDRESS-STABLE. This was a std::vector, and under
+    // AADC 1.x that was fine: a 1.x `idouble` carried its tape index INSIDE
+    // the object, so a reallocating push_back copied the index along with the
+    // value and every previously marked element stayed bound to its tape slot.
+    //
+    // aadc-ng identifies a marked variable by its ADDRESS. `markAsInput()` is
+    // `const` and passes `&val` to `CAADNG_MarkAsInput`, which registers that
+    // POINTER in the tape's ptr-identity map (see idoubleNG.h: "Const because
+    // the C API only uses &val for ptr-map identity"). The moment this
+    // container reallocates, every element MOVES, and every address the tape
+    // recorded for an already-marked input is orphaned — those inputs silently
+    // stop being live tape leaves. The recorded function then bakes their
+    // values in as constants: NPV still replays correctly, but the reverse
+    // pass returns ZERO adjoints for them.
+    //
+    // Measured on testdata/fx: 726 inputs marked, only the ones marked after
+    // the final reallocation survived, so sensitivity.csv carried a single row
+    // instead of five. std::deque::push_back is specified NOT to invalidate
+    // references or pointers to existing elements, which is exactly the
+    // guarantee aadc-ng's ptr-map needs. (Reserving on a vector only moves the
+    // bug: it reallocates at each growth step — see the chunked reserve this
+    // replaced in OREData/ored/marketdata/aadcloader.cpp.)
+    //
+    // All uses are size() / push_back() / back() / operator[] / clear(), which
+    // deque supports identically.
+    std::deque<idouble> input_idoubles;
     // dedup for incremental pricing: (curveId, dateSerial) -> index in input_idoubles
     std::map<std::pair<std::string, int>, size_t> input_index;
     // string-keyed dedup (general: works for DFs, vols, etc.)

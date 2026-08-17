@@ -140,8 +140,14 @@ namespace QuantLib {
 
             const std::complex<Real> alpha
                 = 4.0*ga*std::exp(-0.5*ga*dt)/(sigma2*(1.0-std::exp(-ga*dt)));
-            const std::complex<Real> beta = 4.0*kappa*std::exp(-0.5*kappa*dt)
-                                           /(sigma2*(1.0-std::exp(-kappa*dt)));
+            // NG port: name Real explicitly. This right-hand side is purely
+            // REAL-valued (kappa/sigma2/dt are Real), and aadc-ng issue #249
+            // makes the arithmetic operators yield `idoubleNGG`, for which
+            // std::complex<idoubleNG> has no converting constructor. With
+            // Real=double the implicit double->complex<double> conversion
+            // covered this; materialising to Real restores it.
+            const std::complex<Real> beta = Real(4.0*kappa*std::exp(-0.5*kappa*dt)
+                                           /(sigma2*(1.0-std::exp(-kappa*dt))));
 
             return ga*std::exp(-0.5*(ga-kappa)*dt)*(1-std::exp(-kappa*dt))
                     / (kappa*(1.0-std::exp(-ga*dt)))
